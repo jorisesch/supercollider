@@ -13,6 +13,7 @@ var root=thisProcess.nowExecutingPath.dirname;
 (root +/+ "rock-expression.scd").load;
 (root +/+ "rock-players.scd").load;
 (root +/+ "rock-physical-style.scd").load;
+(root +/+ "drum-variants.scd").load;
 (root +/+ "song-styles.scd").load;
 ~djChannelIDs=[\edme,\pop,\rock,\dubstep];
 ~djChannelNames=["EDM","Pop","Rock","London Dubstep"];

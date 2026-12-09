@@ -1,6 +1,6 @@
 // Round 04 song styles and round 06 bangers in the live EDM/Pop rotation. Pure engine check; no audio.
 (
-var root=thisProcess.nowExecutingPath.dirname,neonLeads=Set.new,bare=Set.new,forms=Set.new,features=Set.new,assert={|ok,message|if(ok.not){Error(message).throw}};
+var root=thisProcess.nowExecutingPath.dirname,drums=Set.new,neonLeads=Set.new,bare=Set.new,forms=Set.new,features=Set.new,assert={|ok,message|if(ok.not){Error(message).throw}};
 try {
     (root+/+"engine.scd").load;(root+/+"instruments.scd").load;
     // Five round 04 songs and six round 06 bangers (approved 2026-12-09).
@@ -29,6 +29,11 @@ try {
                             assert.value(mine.every {|e|e.lane!=1},"No-lead version played a lead");
                         };
                         forms.add(plan.styleForm.id);
+                        // Round 06 drum variants: EDM styles only, one per song.
+                        drums.add([channel,plan.styleDrums]);
+                        if(channel!=\edme){assert.value(plan.styleDrums==\classic,"A Pop style played a drum variant")};
+                        if(plan.styleDrums==\tribal and:{mine.any {|e|e.role==\eTom}}){drums.add(\toms)};
+                        if(plan.styleDrums!=\tribal){assert.value(mine.every {|e|e.role!=\eTom},"Toms outside the tribal variant")};
                         if(spec[\answerVoice].notNil){
                             assert.value(plan.styleLead.voice==spec.leadVoice and:{plan.styleAnswer.voice==spec.answerVoice},"Banger lost its approved lead or answer");
                             assert.value([\banger,\build].includes(plan.styleForm.id),"Banger played a form without the big build");
@@ -40,7 +45,12 @@ try {
                             if(e.voice==\djRise){features.add(\riser);assert.value(plan.styleForm[\bigBuild]==true and:{plan.section==\buildup},"Riser outside a big build")};
                             if(e.voice==\djImpact){features.add(\impact);assert.value(plan.styleForm[\bigBuild]==true and:{plan.section==\drop},"Impact outside a drop")};
                             if(e.voice==\edmEStab){features.add(\stabs);assert.value(plan.styleForm[\stabs]==true and:{plan.section==\drop},"Stabs outside a drop")};
-                            if(e.voice==\edmEShaker){features.add(\shaker);assert.value(plan.styleForm[\late]==true and:{plan.section==\drop},"Shaker outside a double drop")};
+                            if(e.voice==\edmEShaker){
+                                // The warehouse and tribal drum variants bring their own late-phrase shaker.
+                                if([\warehouse,\tribal].includes(plan.styleDrums).not){
+                                    features.add(\shaker);assert.value(plan.styleForm[\late]==true and:{plan.section==\drop},"Shaker outside a double drop");
+                                };
+                            };
                             if(e.role==\djAnswer){
                                 features.add(\answer);
                                 assert.value(plan.section==\drop and:{e.voice==plan.styleAnswer.voice} and:{e.voice!=plan.styleLead.voice},"Answer in the wrong place or voice");
@@ -78,6 +88,8 @@ try {
     // Bangers add the supersaw and saw pluck; they always play their own approved lead.
     assert.value(neonLeads==Set[\neonSoftKeys,\neonCleanPluck,\none,\r06Supersaw,\r06SawPluck],
         "Styles did not rotate soft keys, clean pluck, the banger leads and no lead: "++neonLeads.asString);
+    assert.value(~djDrumVariants.every {|v|drums.includes([\edme,v.id])},"EDM styles did not rotate the six drum variants: "++drums.asString);
+    assert.value(drums.includes(\toms),"The tribal variant never played its toms");
     assert.value(bare.includes("C"),"Night Signal never played a groove-free breakdown");
     assert.value(forms==Set[\classic,\build,\payoff,\journey,\banger],"Styles did not rotate the five forms: "++forms.asString);
     assert.value(features==Set[\riser,\impact,\stabs,\shaker,\answer],"A form feature never played: "++features.asString);

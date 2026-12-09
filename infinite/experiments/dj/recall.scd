@@ -14,7 +14,7 @@ fingerprint=hash.value(["engine.scd","style.scd","pop-style.scd","library.scd",
     "rock-expression.scd","rock-expressive-instruments.scd",
     "rock-physical-style.scd","rock-physical-instruments.scd","rock-circuits.scd","rock-players.scd","guitar-pickups/model.scd",
     "song-styles.scd","melodic-round/recipes.scd","melodic-round/neon-leads/instruments.scd",
-    "melodic-round/bangers.scd","melodic-round/bangers-leads/instruments.scd"]
+    "melodic-round/bangers.scd","melodic-round/bangers-leads/instruments.scd","drum-variants.scd"]
     .collect { |file| File.readAllString(root +/+ file) }.join("\n"));
 ~djRecallVector={ |controls|
     keys.collect { |key,i|

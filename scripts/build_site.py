@@ -22,6 +22,7 @@ DJ_SOURCES = (
     'rock-expression.scd',
     'rock-players.scd',
     'rock-physical-style.scd',
+    'drum-variants.scd',
     'song-styles.scd',
     'midi-export.scd',
     'melodic-round/recipes.scd',

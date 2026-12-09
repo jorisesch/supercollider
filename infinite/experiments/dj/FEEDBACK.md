@@ -232,4 +232,6 @@ Revision 06-bangers-b (`render.scd <dir> bangers-b`, specs in `round-06/recipes-
 
 All six approved: "Keep all. Commit and push. Make all of those 'songs' a part of the infinite DJ playlist". They are now live song styles F to K on the EDM channel (`melodic-round/bangers.scd`, leads in `melodic-round/bangers-leads/instruments.scd`). Unlike the round 04 styles, each banger always plays its own approved lead and answer voice, and takes either the new banger form (big build, groove-free breakdown with a swelling chord bed, drop with answers and stabs) or the big-build form; the four round 04 forms stay with the round 04 styles. In a far key a banger's whole melody moves by the octave that best fits the lead register. With eleven styles, about nine in thirteen EDM records are now song styles.
 
-The 06-drums variants have not been rated yet; the live drums are unchanged.
+### 06-drums decisions (2026-12-09)
+
+All six approved: "Keep all 6 drum variants!" (classic, open hats, rolling sixteenths, warehouse, skipping kick, tribal toms). Every live EDM song style, round 04 and round 06 alike, now takes one variant for its whole length (`drum-variants.scd`, chosen in `~djSongStyleLiveBar`); the variant name shows after the form name. Pop styles and the generated EDM palettes keep today's kit.

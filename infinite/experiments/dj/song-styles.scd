@@ -197,8 +197,12 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
         plan.styleForm=chosen;
         plan.styleBare=choice.notNil and:{(~djSongStyleBareSpace[spec.id.asSymbol]==choice.voice)
             or:{chosen[\bare]==true}};
+        // EDM styles take one of the six approved round 06 drum variants for the whole song.
+        plan.styleDrums=if(spec.channel==\edme){
+            ~djDrumVariants.wrapAt((plan.serial*7)+(plan.key*5)+(plan.length div:4)).id}{\classic};
         plan.palette=plan.palette.copy.put(\leadName,if(choice.isNil){"No lead (instrumental)"}{
-            choice.name++if(plan.styleBare){", groove-free breakdowns"}{""}}++" / "++chosen.name);
+            choice.name++if(plan.styleBare){", groove-free breakdowns"}{""}}++" / "++chosen.name
+            ++if(spec.channel==\edme){" / "++~djDrumVariants.detect {|v|v.id==plan.styleDrums}.name++" drums"}{""});
     };
     // Stay within a fourth or fifth of the approved register.
     tonic=spec.tonic+((plan.key-spec.tonic)%12);
@@ -224,7 +228,7 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
         lift:(form[\late]==true) and:{drop} and:{late},
         section:case {[\hook,\drop].includes(section)}{\hook} {[\space,\breakdown].includes(section)}{\space}
             {section==\buildup}{\build} {section==\intro}{\intro} {true}{\groove});
-    ~djSongStyleBar.value(spec,ctx,plan.styleState).events.collect {|event|
+    ~djDrumVariantBar.value(~djSongStyleBar.value(spec,ctx,plan.styleState).events,plan.styleDrums,spec,ctx).collect {|event|
         event.putAll((deck:plan.deck,track:(plan.deck*4)+event.lane,swing:0,ghost:false,
             color:plan.palette.color,seed:event.seed+(plan.serial*100003)));
     };
