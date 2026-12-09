@@ -205,3 +205,31 @@ All five clips approved ("Guitar hammer ons and pull offs are all good"). Rook, 
 | H | Flint, wah and boost on the solos | Approved. "Gorgeous!!" |
 
 Each live Rock song now takes one approved pedalboard for its whole length, or none. D's echo moved from a dotted eighth to eighth notes. The boost is used only together with the wah. [Round notes](round-05/README.md).
+
+## Listening round 06 — new EDM songs and drum variants
+
+Requested on 2026-12-09: more EDM and techno "bangers", and more drum variants ("The current base is awesome already, but we can add some more variants"). [Round notes and render commands](round-06/README.md).
+
+- 06-bangers: six new songs (Iron Halo, Carbon Sunrise, Pulse Cathedral, Chrome Jackal, Midnight Voltage, Glass Engine) in the approved song-style grammar, with the approved leads, big build and drop. Listening page: `audio/listening-round/06-bangers/listen.html`.
+- 06-drums: five drum variants (open hats, rolling sixteenths, warehouse, skipping kick, tribal toms) against today's kit on Violet Afterburn. Listening page: `audio/listening-round/06-drums/listen.html`.
+
+### 06-bangers — first listen (2026-12-09)
+
+All six kept. Recurring notes: the hook melody is weak ("Mellow melody just doesn't fit the EDM vibe", "fluty melody?!"), and the space section is weak or comes too early. The 8-bar build was praised on four songs ("awesome", "great!").
+
+| Clip | Song | Decision |
+| --- | --- | --- |
+| A | Iron Halo | Keep. "The melody is a little weak in the hook, space is weak. 8-bar build is awesome. Little double tone / pan in final drop is awesome" |
+| B | Carbon Sunrise | Keep. "Melody in hook is weak. Mellow melody just doesn't fit the EDM vibe. 8-bar build is great!" |
+| C | Pulse Cathedral | Keep. "Melody in hook is weak. Space is weak. Mellow melody just doesn't fit the EDM vibe. 8-bar build is great!" |
+| D | Chrome Jackal | Keep. "Space is weak" |
+| E | Midnight Voltage | Keep. "Awesome bass groove! Hook is weak (fluty melody?!). Space is too early." |
+| F | Glass Engine | Keep. "Hook is weak (fluty melody?!). 8-bar build is good" |
+
+Revision 06-bangers-b (`render.scd <dir> bangers-b`, specs in `round-06/recipes-b.scd`, leads in `round-06/leads.scd`): new, denser hooks on two new leads, a supersaw (B, C, F) and a saw pluck (A, E), both without distortion or bit crushing. Chrome Jackal keeps its hook. The bass groove now runs 8 bars, and the space is an 8-bar breakdown with no drums or bass: the whole melody over a louder chord bed. 44 bars per song.
+
+### 06-bangers-b decisions (2026-12-09)
+
+All six approved: "Keep all. Commit and push. Make all of those 'songs' a part of the infinite DJ playlist". They are now live song styles F to K on the EDM channel (`melodic-round/bangers.scd`, leads in `melodic-round/bangers-leads/instruments.scd`). Unlike the round 04 styles, each banger always plays its own approved lead and answer voice, and takes either the new banger form (big build, groove-free breakdown with a swelling chord bed, drop with answers and stabs) or the big-build form; the four round 04 forms stay with the round 04 styles. In a far key a banger's whole melody moves by the octave that best fits the lead register. With eleven styles, about nine in thirteen EDM records are now song styles.
+
+The 06-drums variants have not been rated yet; the live drums are unchanged.

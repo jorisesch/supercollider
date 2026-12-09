@@ -1,13 +1,15 @@
-// Round 04 song styles in the live EDM/Pop rotation. Pure engine check; no audio.
+// Round 04 song styles and round 06 bangers in the live EDM/Pop rotation. Pure engine check; no audio.
 (
 var root=thisProcess.nowExecutingPath.dirname,neonLeads=Set.new,bare=Set.new,forms=Set.new,features=Set.new,assert={|ok,message|if(ok.not){Error(message).throw}};
 try {
     (root+/+"engine.scd").load;(root+/+"instruments.scd").load;
-    assert.value(~djSongStyles.size==5,"Expected five approved song styles");
+    // Five round 04 songs and six round 06 bangers (approved 2026-12-09).
+    assert.value(~djSongStyles.size==11,"Expected eleven approved song styles");
     [\edme,\pop].do {|channel|
         var expected=~djSongStyles.select {|spec|spec.channel==channel}.collect(_.name).asSet;
         var heard=Set.new,keys=Set.new,bpms=Set.new,lengths=Set.new,modes=Set.new,seen=Set.new;
-        [11,2600,4242,90001].do {|seed|
+        // Eleven styles share the rotation since round 06, so listen to more records.
+        [11,2600,4242,90001,123,777,31337,5150].do {|seed|
             var engine=~makeDJEngine.value(seed,128,(channel:channel,autoStutter:false));
             500.do {
                 var frame=engine[\nextBar].value;
@@ -27,6 +29,12 @@ try {
                             assert.value(mine.every {|e|e.lane!=1},"No-lead version played a lead");
                         };
                         forms.add(plan.styleForm.id);
+                        if(spec[\answerVoice].notNil){
+                            assert.value(plan.styleLead.voice==spec.leadVoice and:{plan.styleAnswer.voice==spec.answerVoice},"Banger lost its approved lead or answer");
+                            assert.value([\banger,\build].includes(plan.styleForm.id),"Banger played a form without the big build");
+                        }{
+                            assert.value(plan.styleForm.id!=\banger,"Round 04 style played the banger form");
+                        };
                         // Round 05 forms: each feature only where its form allows it.
                         mine.do {|e|
                             if(e.voice==\djRise){features.add(\riser);assert.value(plan.styleForm[\bigBuild]==true and:{plan.section==\buildup},"Riser outside a big build")};
@@ -67,10 +75,11 @@ try {
         assert.value(keys.size>=3 and:{bpms.size>=3} and:{lengths.size>=2} and:{modes.size>=2},
             "Song styles did not vary key, tempo, form and mode");
     };
-    assert.value(neonLeads==Set[\neonSoftKeys,\neonCleanPluck,\none],
-        "Styles did not rotate soft keys, clean pluck and no lead: "++neonLeads.asString);
+    // Bangers add the supersaw and saw pluck; they always play their own approved lead.
+    assert.value(neonLeads==Set[\neonSoftKeys,\neonCleanPluck,\none,\r06Supersaw,\r06SawPluck],
+        "Styles did not rotate soft keys, clean pluck, the banger leads and no lead: "++neonLeads.asString);
     assert.value(bare.includes("C"),"Night Signal never played a groove-free breakdown");
-    assert.value(forms==Set[\classic,\build,\payoff,\journey],"Styles did not rotate the four forms: "++forms.asString);
+    assert.value(forms==Set[\classic,\build,\payoff,\journey,\banger],"Styles did not rotate the five forms: "++forms.asString);
     assert.value(features==Set[\riser,\impact,\stabs,\shaker,\answer],"A form feature never played: "++features.asString);
     // The approved arrangement still uses the same grammar.
     ~djSongStyles.do {|spec|

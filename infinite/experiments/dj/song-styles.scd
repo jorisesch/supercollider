@@ -4,13 +4,18 @@
 // The offline renderer drives the same grammar with the approved arrangement.
 (
 var root=thisProcess.nowExecutingPath.dirname;
-var bassNames=(djReeseBass:"Reese bass",edmAnthemBass:"Rolling sub",djAcidBass:"Acid bass",popBass:"Offbeat pulse");
-var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight house");
-~djSongStyles=(root+/+"melodic-round/recipes.scd").load;
+var bassNames=(djReeseBass:"Reese bass",edmAnthemBass:"Rolling sub",djAcidBass:"Acid bass",popBass:"Offbeat pulse",
+    djFMBass:"FM rumble",djBass:"Classic sub");
+var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight house",djElectroKick:"Dry electro");
+// Round 04 songs (A-E), then the round 06 bangers (F-K).
+~djSongStyles=(root+/+"melodic-round/recipes.scd").load++(root+/+"melodic-round/bangers.scd").load;
 // Round 04 dropped every original lead. Rounds 04-neon and 04-leads approved soft keys
 // and clean pluck on every style, and the no-lead versions too.
 ~djSongStyleLeadChoices=[(voice:\neonSoftKeys,amp:0.085,tone:0.3,name:"Soft keys"),
     (voice:\neonCleanPluck,amp:0.095,tone:0.3,name:"Clean pluck")];
+// Round 06-b leads, played only by the bangers that chose them.
+~djSongStyleBangerLeads=[(voice:\r06Supersaw,amp:0.095,tone:0.35,name:"Supersaw"),
+    (voice:\r06SawPluck,amp:0.140,tone:0.30,name:"Saw pluck")];
 // Night Signal with soft keys "can also work without groove": its breakdowns drop
 // drums and bass, leaving the melody over the chord bed.
 ~djSongStyleBareSpace=(C:\neonSoftKeys);
@@ -22,8 +27,16 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
     (id:\classic,name:"Classic form"),
     (id:\build,name:"Big build",bigBuild:true),
     (id:\payoff,name:"Hook payoff",tease:true,answer:true,stabs:true),
-    (id:\journey,name:"Breakdown and double drop",bigBuild:true,tease:true,stabs:true,bare:true,late:true)
+    (id:\journey,name:"Breakdown and double drop",bigBuild:true,tease:true,stabs:true,bare:true,late:true),
+    // Round 06-b, for the bangers only: the approved arrangement. Big build, a groove-free
+    // breakdown whose chord bed swells under the full melody, and a drop with answers and stabs.
+    (id:\banger,name:"Breakdown and big drop",bigBuild:true,bare:true,answer:true,stabs:true,swell:true,banger:true)
 ];
+// Bangers (specs with an answerVoice) take the banger or big-build form; the others the first four.
+~djSongStyleFormsFor={|spec|
+    if(spec[\answerVoice].notNil){~djSongStyleForms.select {|form|[\banger,\build].includes(form.id)}}
+        {~djSongStyleForms.reject {|form|form[\banger]==true}};
+};
 // Ensembles appended to a channel's palettes; the engine rotates them like any other.
 ~djSongStylePalettes={|channel,firstID=0|
     ~djSongStyles.select {|spec|spec.channel==channel}.collect {|spec,i|
@@ -40,7 +53,8 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
 // Round 05 form options, all off unless set: bigBuild (riser, accelerating roll, kick and
 // bass drop out, silent last half-beat), drop (impact on the first beat), tease (hook shows
 // only the first and last note of each cell), answer (a second clean voice replies at the
-// end of every other bar), stabs (offbeat chord stabs), lift (shaker sixteenths).
+// end of every other bar), stabs (offbeat chord stabs), lift (shaker sixteenths), swell
+// (in a groove-free space: louder chord bed and melody).
 ~djSongStyleBar={|spec,ctx,state|
     var events=List.new,add,local=ctx.local,partBar=ctx.partBar,partBars=ctx.partBars.max(1);
     var intro=ctx.section==\intro,space=ctx.section==\space,build=ctx.section==\build;
@@ -129,7 +143,11 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
             var sustain=hit[2],gain=ctx.lead.amp,step=hit[0];
             if(isLanding or:{i==0}){note=landing.value(note)};
             if(ctx.final==true and:{isLanding}){note=ctx.tonic+24+leadLift};
+            // A landing can step just past the lead register in a far key: fold it back an octave.
+            while {note>83}{note=note-12};
+            while {note<57}{note=note+12};
             if(space){sustain=(sustain*1.45).min((16-step)*0.25-0.08);gain=gain*0.66};
+            if(bare and:{ctx.swell==true}){gain=gain*1.35};
             if(build){gain=gain*(0.73+(lift*0.06))};
             if(ctx.returning==true){gain=gain*1.045};
             if(i>0){gain=gain*0.88};
@@ -162,15 +180,21 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
 ~djSongStyleLiveBar={|plan,local,section,partBar,partBars,hook,fill,patternID|
     var spec=plan.palette.songStyle,tonic,ctx,form,drop=section==\drop,late=partBar>=(partBars/2);
     if(plan[\styleState].isNil){
-        var leads=~djSongStyleLeadChoices,choice,chosen;
+        var leads=~djSongStyleLeadChoices,all=leads++~djSongStyleBangerLeads,choice,chosen;
         plan.styleState=~djSongStyleState.value;
-        // Each lead is twice as likely as the occasional no-lead version.
-        choice=(leads++leads++[nil]).wrapAt((plan.serial*3)+plan.key+(plan.length div:4));
+        if(spec[\answerVoice].notNil){
+            // A banger always plays its approved lead, answered by its approved second voice.
+            choice=all.detect {|lead|lead.voice==spec.leadVoice};
+            plan.styleAnswer=all.detect {|lead|lead.voice==spec.answerVoice};
+        }{
+            // Each lead is twice as likely as the occasional no-lead version.
+            choice=(leads++leads++[nil]).wrapAt((plan.serial*3)+plan.key+(plan.length div:4));
+            // The reply comes from the clean lead this song is not using.
+            plan.styleAnswer=if(choice.notNil){leads.detect {|lead|lead.voice!=choice.voice}};
+        };
         plan.styleLead=choice;
-        chosen=~djSongStyleForms.wrapAt((plan.serial*5)+(plan.key*3)+(plan.length div:8));
+        chosen=~djSongStyleFormsFor.value(spec).wrapAt((plan.serial*5)+(plan.key*3)+(plan.length div:8));
         plan.styleForm=chosen;
-        // The reply comes from the clean lead this song is not using.
-        plan.styleAnswer=if(choice.notNil){leads.detect {|lead|lead.voice!=choice.voice}};
         plan.styleBare=choice.notNil and:{(~djSongStyleBareSpace[spec.id.asSymbol]==choice.voice)
             or:{chosen[\bare]==true}};
         plan.palette=plan.palette.copy.put(\leadName,if(choice.isNil){"No lead (instrumental)"}{
@@ -181,16 +205,20 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
     if(tonic-spec.tonic>6){tonic=tonic-12};
     // Move the whole melody up instead of down when down would leave the lead register.
     if(plan[\styleLeadLift].isNil){
-        var lowest=spec.motif.flatten(1).collect {|hit|
-            spec.tonic+24+spec.scale.wrapAt(hit[1])+(12*(hit[1] div:7))
-        }.minItem;
-        plan.styleLeadLift=if(lowest+(tonic-spec.tonic)-5<57){12}{0};
+        var notes=spec.motif.flatten(1).collect {|hit|
+            spec.tonic+24+spec.scale.wrapAt(hit[1])+(12*(hit[1] div:7))+(tonic-spec.tonic)
+        };
+        plan.styleLeadLift=if(notes.minItem-5<57){12}{0};
+        // Banger hooks span more: take the octave that leaves the most room on both sides.
+        if(spec[\answerVoice].notNil){
+            plan.styleLeadLift=[0,12,-12].maxItem {|lift|(notes.minItem+lift-57).min(83-(notes.maxItem+lift))};
+        };
     };
     form=plan.styleForm;
     ctx=(local:local,partBar:partBar,partBars:partBars,degree:plan.schedule[local].degree,
         scale:plan.scale,tonic:tonic,hook:hook,fill:fill,patternID:patternID,
         lead:plan[\styleLead],returning:drop,bare:plan[\styleBare],leadLift:plan.styleLeadLift,
-        bigBuild:form[\bigBuild]==true,drop:(form[\bigBuild]==true) and:{drop} and:{partBar==0},
+        bigBuild:form[\bigBuild]==true,swell:form[\swell]==true,drop:(form[\bigBuild]==true) and:{drop} and:{partBar==0},
         tease:(form[\tease]==true) and:{section==\hook},stabs:(form[\stabs]==true) and:{drop},
         answer:if(drop and:{form[\answer]==true or:{form[\late]==true and:{late}}}){plan[\styleAnswer]},
         lift:(form[\late]==true) and:{drop} and:{late},
