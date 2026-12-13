@@ -7,8 +7,9 @@ var root=thisProcess.nowExecutingPath.dirname;
 var bassNames=(djReeseBass:"Reese bass",edmAnthemBass:"Rolling sub",djAcidBass:"Acid bass",popBass:"Offbeat pulse",
     djFMBass:"FM rumble",djBass:"Classic sub");
 var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight house",djElectroKick:"Dry electro");
-// Round 04 songs (A-E), then the round 06 bangers (F-K).
-~djSongStyles=(root+/+"melodic-round/recipes.scd").load++(root+/+"melodic-round/bangers.scd").load;
+// Round 04 songs (A-E), the round 06 bangers (F-K), then the groovebox songs (L-N).
+~djSongStyles=(root+/+"melodic-round/recipes.scd").load++(root+/+"melodic-round/bangers.scd").load
+    ++(root+/+"melodic-round/groovebox.scd").load;
 // Round 04 dropped every original lead. Rounds 04-neon and 04-leads approved soft keys
 // and clean pluck on every style, and the no-lead versions too.
 ~djSongStyleLeadChoices=[(voice:\neonSoftKeys,amp:0.085,tone:0.3,name:"Soft keys"),

@@ -1,10 +1,10 @@
-// Round 04 song styles and round 06 bangers in the live EDM/Pop rotation. Pure engine check; no audio.
+// Round 04 song styles, round 06 bangers and the groovebox songs in the live EDM/Pop rotation. Pure engine check; no audio.
 (
 var root=thisProcess.nowExecutingPath.dirname,drums=Set.new,neonLeads=Set.new,bare=Set.new,forms=Set.new,features=Set.new,assert={|ok,message|if(ok.not){Error(message).throw}};
 try {
     (root+/+"engine.scd").load;(root+/+"instruments.scd").load;
-    // Five round 04 songs and six round 06 bangers (approved 2026-12-09).
-    assert.value(~djSongStyles.size==11,"Expected eleven approved song styles");
+    // Five round 04 songs, six round 06 bangers (approved 2026-12-09) and three groovebox songs (2026-12-13).
+    assert.value(~djSongStyles.size==14,"Expected fourteen song styles");
     [\edme,\pop].do {|channel|
         var expected=~djSongStyles.select {|spec|spec.channel==channel}.collect(_.name).asSet;
         var heard=Set.new,keys=Set.new,bpms=Set.new,lengths=Set.new,modes=Set.new,seen=Set.new;

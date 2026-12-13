@@ -10,7 +10,7 @@ python3 infinite/experiments/dj/package-audition.py audio/listening-round/06-ban
 python3 infinite/experiments/dj/package-audition.py audio/listening-round/06-drums 06-drums
 ```
 
-Status: both studies rendered on 2026-12-09. The bangers were revised once (`render.scd <dir> bangers-b`: new hooks on a supersaw or saw pluck, an 8-bar groove and an 8-bar groove-free breakdown) and all six revised songs are approved and live; see FEEDBACK.md. All six drum variants are approved too and live on the EDM song styles (`../drum-variants.scd`). The render script checks every clip (known voices, notes in the scale, lead range, drums-only intro) before it writes audio.
+Status: both studies rendered on 2026-12-09. The bangers were revised once (`render.scd <dir> bangers-b`: new hooks on a supersaw or saw pluck, an 8-bar groove and an 8-bar groove-free breakdown) and all six revised songs are approved and live; see FEEDBACK.md. All six drum variants are approved too and live on the EDM song styles (`../drum-variants.scd`). `render.scd <dir> groovebox` renders the three groovebox songs of `../melodic-round/groovebox.scd` in the same 06-b arrangement. The render script checks every clip (known voices, notes in the scale, lead range, drums-only intro) before it writes audio.
 
 ## 06-bangers: six new EDM and techno songs
 
