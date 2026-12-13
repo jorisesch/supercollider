@@ -7,7 +7,7 @@ var root=thisProcess.nowExecutingPath.dirname;
 var bassNames=(djReeseBass:"Reese bass",edmAnthemBass:"Rolling sub",djAcidBass:"Acid bass",popBass:"Offbeat pulse",
     djFMBass:"FM rumble",djBass:"Classic sub");
 var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight house",djElectroKick:"Dry electro");
-// Round 04 songs (A-E), the round 06 bangers (F-K), then the groovebox songs (L-N).
+// Round 04 songs (A-E), the round 06 bangers (F-K), then the groovebox songs (L-Q).
 ~djSongStyles=(root+/+"melodic-round/recipes.scd").load++(root+/+"melodic-round/bangers.scd").load
     ++(root+/+"melodic-round/groovebox.scd").load;
 // Round 04 dropped every original lead. Rounds 04-neon and 04-leads approved soft keys
@@ -24,7 +24,9 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
 ~djSongStyleGrooveboxLeads=[(voice:\grv8Stab,amp:0.095,tone:0.3,name:"Groovebox stab"),
     (voice:\grv8AcidStab,amp:0.095,tone:0.3,name:"Groovebox acid stab"),
     (voice:\grv8Pluck,amp:0.095,tone:0.3,name:"Groovebox FM pluck"),
-    (voice:\grv8Keys,amp:0.045,tone:0.3,name:"Groovebox keys")];
+    (voice:\grv8Keys,amp:0.045,tone:0.3,name:"Groovebox keys"),
+    (voice:\grv8Lead,amp:0.085,tone:0.3,name:"Groovebox supersaw lead"),
+    (voice:\grv8DubStab,amp:0.095,tone:0.3,name:"Groovebox dub chord")];
 // A song can replace the grammar's sounds by role: spec.voices maps a role (\djClap, \djHat,
 // \djPad, \eChord...) to a voice, or to [voice, gain]. Applied after the drum variant too.
 ~djSongStyleVoices={|events,spec|
@@ -49,12 +51,19 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
     (id:\journey,name:"Breakdown and double drop",bigBuild:true,tease:true,stabs:true,bare:true,late:true),
     // Round 06-b, for the bangers only: the approved arrangement. Big build, a groove-free
     // breakdown whose chord bed swells under the full melody, and a drop with answers and stabs.
-    (id:\banger,name:"Breakdown and big drop",bigBuild:true,bare:true,answer:true,stabs:true,swell:true,banger:true)
+    (id:\banger,name:"Breakdown and big drop",bigBuild:true,bare:true,answer:true,stabs:true,swell:true,banger:true),
+    // Requested on 2026-12-13 ("More forms"), for the groovebox songs only and not heard yet.
+    // tease: the banger form, but the first hook only hints at the melody before the drop plays it.
+    // rising: the drop starts with melody and stabs alone; answers and shaker join halfway.
+    (id:\tease,name:"Teased hook and big drop",bigBuild:true,tease:true,bare:true,answer:true,stabs:true,swell:true,banger:true,groovebox:true),
+    (id:\rising,name:"Breakdown and rising drop",bigBuild:true,bare:true,stabs:true,swell:true,late:true,banger:true,groovebox:true)
 ];
-// Bangers (specs with an answerVoice) take the banger or big-build form; the others the first four.
+// Bangers (specs with an answerVoice) take the banger or big-build form; the groovebox songs
+// (specs with voices) also take the two groovebox forms; the others the first four.
 ~djSongStyleFormsFor={|spec|
-    if(spec[\answerVoice].notNil){~djSongStyleForms.select {|form|[\banger,\build].includes(form.id)}}
-        {~djSongStyleForms.reject {|form|form[\banger]==true}};
+    case {spec[\voices].notNil}{~djSongStyleForms.select {|form|[\banger,\build].includes(form.id) or:{form[\groovebox]==true}}}
+        {spec[\answerVoice].notNil}{~djSongStyleForms.select {|form|[\banger,\build].includes(form.id)}}
+        {true}{~djSongStyleForms.reject {|form|form[\banger]==true}};
 };
 // Ensembles appended to a channel's palettes; the engine rotates them like any other.
 ~djSongStylePalettes={|channel,firstID=0|
@@ -163,6 +172,15 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
             [2,6,10,14].do {|step|voicing.do {|note,i|
                 add.value(2,\eChord,\edmEStab,step,note+12,0.20,0.011,0.4,(i-1)*0.3);
             }};
+        };
+        // arp: the song's own arpeggio over the sounding chord, an octave above the pad;
+        // softer in a breakdown, brighter through a build.
+        if(spec[\arp].notNil){
+            var ladder=voicing++[voicing[0]+12];
+            spec.arp.do {|hit|
+                add.value(2,\djArp,\grv8Pluck,hit[0],ladder[hit[1]]+12,0.2,
+                    if(space){0.022}{0.034},0.3+(lift*0.035),if(hit[0].even){-0.3}{0.3});
+            };
         };
     };
     // The style's four-bar melodic cells over whatever chord is sounding.
