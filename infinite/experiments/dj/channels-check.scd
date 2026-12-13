@@ -33,7 +33,7 @@ try {
     {
         var session=~makeDJSession.value(140207,140,(channel:\dubstep),false), frame=session[\nextBar].value;
         var replay=~djSessionFromRecipe.value(session.recipeSpecs[0]);
-        var palettes=Set[frame.decks[0].palette.id], relay, groove=frame, introBars=0;
+        var palettes=Set[frame.decks[0].palette.id], relay, groove=frame, introBars=0, reese;
         assert.value([0,3].includes(frame.decks[0].palette.id),"London Dubstep should open with an acid palette");
         assert.value(replay.channel==\dubstep and:{replay[\nextBar].value.events==frame.events},"London Dubstep recipe did not round-trip");
         // Songs open with a drums-only intro; the acid riff must enter on the first groove bar.
@@ -46,8 +46,17 @@ try {
             frame=session[\nextBar].value;
             frame.decks.do {|deck|if(deck.notNil){palettes.add(deck.palette.id)}};
         };
-        assert.value(palettes.size==3 and:{palettes.includes(0) and:{palettes.includes(1) and:{palettes.includes(3)}}},
-            "London Dubstep rotation should include Acid Relay and exclude the swung audition");
+        // Night Bus (palette 4, the groovebox song) joined the rotation on 2026-12-13; it never opens a set.
+        assert.value(palettes==Set[0,1,3,4],
+            "London Dubstep rotation should include Acid Relay and Night Bus and exclude the swung audition");
+        relay=~makeDJEngine.value(140207,140,(channel:\dubstep,palette:4,hold:true));
+        // A pinned palette skips the drums-only intro (variety-check covers the intro).
+        reese=false;
+        16.do {frame=relay[\nextBar].value;
+            reese=reese or:{frame.events.any {|e|e.voice==\grv8Reese}};
+            assert.value(frame.events.every {|e|e.voice.asString.beginsWith("grv8")},"Night Bus played a voice from another kit");
+            assert.value(frame.events.select {|e|e.lane<3}.every {|e|frame.decks[0].scale.includes((e.midinote-frame.decks[0].key)%12)},"Night Bus left the scale")};
+        assert.value(reese,"Night Bus lost its reese bass");
         relay=~makeDJEngine.value(140207,140,(channel:\dubstep,palette:3,hold:true));
         frame=relay[\nextBar].value;
         assert.value(frame.events.select {|e|e.role==\djKick}.collect(_.step)==[0,4,8,12],"Acid Relay lost its straight opening");

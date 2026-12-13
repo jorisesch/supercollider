@@ -238,7 +238,7 @@ All six approved: "Keep all 6 drum variants!" (classic, open hats, rolling sixte
 
 ## Groovebox songs (2026-12-13)
 
-Requested on 2026-12-13: "Bring those songs to the repertoire of the infinite dj in supercollider. Fix or add synth defs as needed. The songs in the grv8 sound awesome". Three songs written for the GRV-8 groovebox are now live song styles L to N on the EDM channel (`melodic-round/groovebox.scd`): First Light, Acid Rain and Glass House. The groovebox's drum and bass song, Night Bus, is left out: the grammar is four on the floor.
+Requested on 2026-12-13: "Bring those songs to the repertoire of the infinite dj in supercollider. Fix or add synth defs as needed. The songs in the grv8 sound awesome". Three songs written for the GRV-8 groovebox are now live song styles L to N on the EDM channel (`melodic-round/groovebox.scd`): First Light, Acid Rain and Glass House. The groovebox's drum and bass song, Night Bus, does not fit the four-on-the-floor grammar; it joined London Dubstep instead (below).
 
 They play on the groovebox's own sounds, ported as `grv8*` SynthDefs in `melodic-round/groovebox-instruments.scd` (kicks, clap, hats, shaker, rim, snare, basses, supersaw stabs, keys, pad, FM pluck, sweep). Four additions to the song-style grammar carry the songs across, all off unless a spec sets them: `voices` swaps sounds by role (also after the drum variant), `bassLine` is a written bass that follows the chord and scale, `leadChords` plays the hook as chord stabs with the two lower notes in the chord lane, and `shaker` adds the song's sixteenths. `bassTop` lowers the bass register to the groovebox's A1. Otherwise they follow the banger rules: own lead and answer voice, banger or big-build form, one drum variant per song, any generated key.
 
@@ -251,3 +251,9 @@ The praise was for the songs in the groovebox. These ports have not been heard y
 | A | First Light | Pending |
 | B | Acid Rain | Pending |
 | C | Glass House | Pending |
+
+### Night Bus (2026-12-13)
+
+"Night bus can go to pop or dubstep". It went to London Dubstep, the closer fit for a drum and bass song: palette 4 in `dubstep-style.scd`, with its own bar function `~djNightBusBar` and the groovebox's sounds (`grv8BusKick`, `grv8BusSnare`, `grv8Ride`, `grv8Ghost`, `grv8Reese`, `grv8BusStab`, `grv8Pad`). Two-step kick and snare with ghost hits, the held reese in two-bar cells, pad and chord stabs; hooks and drops add the ride and the rolling bass, a buildup ends in the snare roll, breakdowns keep ghost hits, stabs and pad. It follows the generated key, scale and chords.
+
+The groovebox plays it at 174 BPM. The channel runs at 136 to 146, so here it is a 140 two-step and no longer drum and bass tempo. It is in the rotation but never opens a set (`engine.scd`, palettes with a `song`). Not heard yet: Pending.

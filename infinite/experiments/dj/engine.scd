@@ -94,7 +94,8 @@ var root=thisProcess.nowExecutingPath.dirname;
             if(paletteBag.isEmpty) {
                 lib.palettes.do {|palette,i|if(palette.auditionOnly!=true){paletteBag.add(i)}};
             };
-            choices=paletteBag.asArray.reject { |i| i==lastPalette };
+            // A set never opens with a ported song (a palette with its own bar function).
+            choices=paletteBag.asArray.reject { |i| i==lastPalette or:{lastPalette.isNil and:{lib.palettes[i][\song].notNil}} };
             id=choose.value(choices);
             paletteBag.removeAt(paletteBag.indexOf(id));
         };
