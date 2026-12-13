@@ -1,6 +1,7 @@
 // Listening round 06. Offline only; the live generator is unchanged.
 // sclang render.scd <output-dir> bangers   Six new EDM and techno songs in the approved song-style grammar
 // sclang render.scd <output-dir> bangers-b Revision after the first listen: new hooks and leads, a later, fuller space
+// sclang render.scd <output-dir> groovebox The three GRV-8 groovebox songs (melodic-round/groovebox.scd) in the 06-b arrangement
 // sclang render.scd <output-dir> drums     Drum variants on the approved Violet Afterburn (soft keys)
 (
 var root=thisProcess.nowExecutingPath.dirname,dj=root.dirname,output=thisProcess.argv.at(0);
@@ -8,7 +9,7 @@ var study=(thisProcess.argv.at(1) ? "bangers").asSymbol,clips,index=0,render,rec
 var buildBars,scoreFor;
 try {
     if(output.isNil or:{File.exists(output).not}){Error("Provide an existing output directory").throw};
-    if([\bangers,'bangers-b',\drums].includes(study).not){Error("Choose bangers, bangers-b or drums").throw};
+    if([\bangers,'bangers-b',\groovebox,\drums].includes(study).not){Error("Choose bangers, bangers-b, groovebox or drums").throw};
     (dj+/+"engine.scd").load;(dj+/+"instruments.scd").load;(dj+/+"feedback.scd").load;
     (root+/+"drums.scd").load;(root+/+"leads.scd").load;
     if(~djDrumVariantBar.isNil){Error("drums.scd did not load").throw};
@@ -43,7 +44,7 @@ try {
                     lift:(flags[\lift]==true) and:{partBar>=(flags[\liftFrom] ? 0)},
                     answer:if((flags[\answer]==true) and:{partBar>=(flags[\answerFrom] ? 0)}){answer});
                 var barEvents=~djSongStyleBar.value(spec,ctx,state).events;
-                ~djDrumVariantBar.value(barEvents,drums,spec,ctx).do {|event|
+                ~djSongStyleVoices.value(~djDrumVariantBar.value(barEvents,drums,spec,ctx),spec).do {|event|
                     // 06-b: the breakdown's chord bed swells and the melody comes forward.
                     if(flags[\swell]==true){
                         if(event.role==\djPad){event.amp=event.amp*2.4};
@@ -98,13 +99,13 @@ try {
                 study:"bangers"));
         };
     };
-    if(study=='bangers-b'){
-        var songs=(root+/+"recipes-b.scd").load,leads=~djSongStyleLeadChoices++~djRound06Leads,ids="ABCDEFGH";
+    if(study=='bangers-b' or:{study==\groovebox}){
+        var songs=if(study==\groovebox){(dj+/+"melodic-round/groovebox.scd").load}{(root+/+"recipes-b.scd").load},leads=~djSongStyleLeadChoices++~djRound06Leads++~djSongStyleGrooveboxLeads,ids="ABCDEFGH";
         // Longer groove, so the space comes later, and the space is a real breakdown:
         // no drums or bass, the whole melody over a swelling chord bed.
         var parts=[[\intro,4],[\groove,8,(static:true)],[\hook,8],[\space,8,(bare:true,swell:true)],
             [\build,8,(bigBuild:true)],[\hook,8,(restart:true,returning:true,drop:true,stabs:true,answer:true)]];
-        if(songs.isNil){Error("recipes-b.scd did not load").throw};
+        if(songs.isNil){Error("The song specs did not load").throw};
         clips=songs.collect {|spec,i|(id:ids[i].asString,spec:spec)};
         render={
             var clip=clips[index],spec=clip[\spec];
@@ -118,7 +119,7 @@ try {
                 channel:spec.channel,bpm:spec.bpm,keyName:spec.keyName,bars:built.bars,seconds:made.duration,
                 paletteName:spec.paletteName++" / "++lead.name,songID:spec.id,
                 sections:[[0,"drums"],[4,"bass groove"],[12,"hook"],[20,"breakdown"],[28,"8-bar build"],[36,"drop with answers and stabs"]],
-                study:"bangers-b"));
+                study:study.asString));
         };
     };
     if(study==\drums){
