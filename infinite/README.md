@@ -48,7 +48,7 @@ Guitar riffs, occasional solos, bass and a room drum kit, with clean, crunch and
 
 Each song begins with four bars of its drum pattern before the bass and synths enter.
 
-Half-step drums, deep mono sub, sliding acid and short dub echoes. Acid Relay brings in a straight kick pattern before returning to half-step. Start it from the repository folder.
+Half-step drums, deep mono sub, sliding acid and short dub echoes. Acid Relay brings in a straight kick pattern before returning to half-step. Night Bus, a song from the GRV-8 groovebox, adds two-step drums and a reese bass. Start it from the repository folder.
 
 ```sh
 ./bin/mobius.sh dubstep

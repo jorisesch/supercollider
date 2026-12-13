@@ -6,9 +6,9 @@
 // The deck supplies the kick ducking, echo and reverb, so there are no sends here.
 (
 var kick,bass,stab,defs;
-kick={|name,tune,decay,drive,click|
+kick={|name,tune,decay,drive,click,sweep=4|
     SynthDef(name,{|out=0,amp=0.4,pan=0|
-        var pitch=EnvGen.ar(Env([tune*4,tune*1.3,tune],[0.015,0.10],[-4,-6]));
+        var pitch=EnvGen.ar(Env([tune*sweep,tune*1.3,tune],[0.015,0.10],[-4,-6]));
         var env=EnvGen.ar(Env.perc(0.002,decay,1,-5),doneAction:2);
         var sig=(SinOsc.ar(pitch,0.5pi)*env)
             +(HPF.ar(WhiteNoise.ar,1800)*EnvGen.ar(Env.perc(0.0005,0.008))*click);
@@ -45,12 +45,15 @@ defs=[
     kick.value(\grv8Kick,45,0.45,0.3,0.4),          // First Light
     kick.value(\grv8AcidKick,48,0.38,0.5,0.5),      // Acid Rain
     kick.value(\grv8HouseKick,44,0.5,0.2,0.3),      // Glass House
+    kick.value(\grv8BusKick,55,0.22,0.4,0.6,5),     // Night Bus
     bass.value(\grv8Bass,0.3,0.5,420,0.35,0.6,0.15,0.3,0.05),
     bass.value(\grv8AcidBass,0,0.15,320,0.85,0.75,0.12,0.55,0.03),
     bass.value(\grv8HouseBass,0.7,0.6,480,0.15,0.35,0.2,0.15,0.08),
+    bass.value(\grv8Reese,0.15,0.7,520,0.4,0.3,0.3,0.7,0.1),   // Night Bus
     stab.value(\grv8Stab,0.25,3000,0.4,0.15,0.8),
     stab.value(\grv8AcidStab,0.4,2200,0.4,0.25,0.8),
     stab.value(\grv8Keys,0.15,1500,0.3,0.35,0.77),
+    stab.value(\grv8BusStab,0.35,2600,0.4,0.3,0.8),
     SynthDef(\grv8Clap,{|out=0,amp=0.1,pan=0,seed=2600|
         var noise,bursts,sig;
         RandSeed.ir(1,seed);
@@ -67,6 +70,28 @@ defs=[
         body=SinOsc.ar(EnvGen.ar(Env([360,180],[0.02])))*EnvGen.ar(Env.perc(0.001,0.12))*0.5;
         noise=BPF.ar(WhiteNoise.ar,5000,1.2)*EnvGen.ar(Env.perc(0.001,0.2),doneAction:2)*1.2;
         Out.ar(out,Pan2.ar((body+noise).tanh,pan)*amp*0.8);
+    }),
+    // Night Bus's kit: a tight snare, a metallic ride and a noisy ghost hit.
+    SynthDef(\grv8BusSnare,{|out=0,amp=0.15,pan=0,seed=2600|
+        var body,noise;
+        RandSeed.ir(1,seed);
+        body=SinOsc.ar(EnvGen.ar(Env([400,200],[0.02])))*EnvGen.ar(Env.perc(0.001,0.108))*0.6;
+        noise=BPF.ar(WhiteNoise.ar,5000,1.2)*EnvGen.ar(Env.perc(0.001,0.18),doneAction:2)*1.6;
+        Out.ar(out,Pan2.ar((body+noise).tanh,pan)*amp*1.2);
+    }),
+    SynthDef(\grv8Ride,{|out=0,amp=0.02,pan=0,seed=2600|
+        var env=EnvGen.ar(Env.perc(0.0008,0.18,1,-6),doneAction:2),sig;
+        RandSeed.ir(1,seed);
+        sig=XFade2.ar(WhiteNoise.ar,Mix(Pulse.ar([1,1.3420,1.2312,1.6532,1.9523,2.1523]*379,0.5))*0.25,0.7);
+        sig=HPF.ar(RHPF.ar(sig,7000,0.7)*env,5600);
+        Out.ar(out,Pan2.ar(sig,pan)*amp*1.6);
+    }),
+    SynthDef(\grv8Ghost,{|out=0,amp=0.03,pan=0,seed=2600|
+        var env=EnvGen.ar(Env.perc(0.001,0.05,1,-4),doneAction:2);
+        var pitch=220*EnvGen.ar(Env([1.2,1],[0.03],-4)),sig;
+        RandSeed.ir(1,seed);
+        sig=SinOsc.ar(pitch)+(BPF.ar(WhiteNoise.ar,pitch*3,0.5)*1.6);
+        Out.ar(out,Pan2.ar((sig*env).tanh,pan)*amp*1.5);
     }),
     // The note length is the decay, so the open-hat drum variant rings like the groovebox's open hat.
     SynthDef(\grv8Hat,{|out=0,amp=0.04,sustain=0.05,pan=0,seed=2600|
