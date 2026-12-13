@@ -30,6 +30,7 @@ DJ_SOURCES = (
     'melodic-round/bangers.scd',
     'melodic-round/bangers-leads/instruments.scd',
     'melodic-round/groovebox.scd',
+    'melodic-round/groovebox-instruments.scd',
     'instruments.scd',
     'palette-instruments.scd',
     'pop-instruments.scd',

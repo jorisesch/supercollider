@@ -20,6 +20,24 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
 // Night Signal with soft keys "can also work without groove": its breakdowns drop
 // drums and bass, leaving the melody over the chord bed.
 ~djSongStyleBareSpace=(C:\neonSoftKeys);
+// Groovebox voices, played only by the groovebox songs that name them as lead or answer.
+~djSongStyleGrooveboxLeads=[(voice:\grv8Stab,amp:0.095,tone:0.3,name:"Groovebox stab"),
+    (voice:\grv8AcidStab,amp:0.095,tone:0.3,name:"Groovebox acid stab"),
+    (voice:\grv8Pluck,amp:0.095,tone:0.3,name:"Groovebox FM pluck"),
+    (voice:\grv8Keys,amp:0.045,tone:0.3,name:"Groovebox keys")];
+// A song can replace the grammar's sounds by role: spec.voices maps a role (\djClap, \djHat,
+// \djPad, \eChord...) to a voice, or to [voice, gain]. Applied after the drum variant too.
+~djSongStyleVoices={|events,spec|
+    var map=spec[\voices];
+    if(map.isNil){events}{
+        events.collect {|event|
+            var swap=map[event.role];
+            case {swap.isNil}{event}
+                {swap.isKindOf(Symbol)}{event.copy.put(\voice,swap)}
+                {true}{event.copy.put(\voice,swap[0]).put(\amp,event.amp*swap[1])};
+        };
+    };
+};
 // Round 05-form approved four arrangements; each song takes one for its whole length.
 // build: 8-bar-style riser and roll, dropout and impact. payoff: the first hook is only
 // teased, the drop answers it with the other clean lead and chord stabs. journey: both,
@@ -65,7 +83,8 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
     var pitch,rootNote,tones,steps,voicing,melody=List.new,lift=if(build){partBar*4/partBars}{0};
     pitch={|degree|ctx.tonic+ctx.scale.wrapAt(degree)+(12*(degree div:7))};
     rootNote=pitch.value(ctx.degree);
-    while {rootNote>47}{rootNote=rootNote-12};
+    // bassTop: a song whose bass sits lower than the usual C2..B2 (the groovebox's A1).
+    while {rootNote>(spec[\bassTop] ? 47)}{rootNote=rootNote-12};
     tones=[0,2,4].collect {|offset|pitch.value(ctx.degree+offset)%12};
     add={|lane,role,voice,step,note,span,gain,tone=0.4,pan=0|
         if(step<0 or:{step>=16} or:{span<=0}){Error("Invalid song-style event").throw};
@@ -96,7 +115,11 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
         if(partBar==0){add.value(3,\djRise,\djRise,0,60,(partBars*4)-0.5,0.26)};
     };
     if(ctx.drop==true){add.value(3,\djImpact,\djImpact,0,60,2,0.10)};
-    if(ctx.lift==true){
+    // shaker: the song's own sixteenths, loud and soft in turn, wherever the hats play.
+    if(spec[\shaker]==true and:{space.not} and:{buildHalf.not}){
+        16.do {|step|add.value(3,\eShaker,\edmEShaker,step,90,0.045,if(step.even){0.011}{0.006},0.3,-0.25)};
+    };
+    if(ctx.lift==true and:{spec[\shaker]!=true}){
         [1,3,5,7,9,11,13,15].do {|step|add.value(3,\eShaker,\edmEShaker,step,90,0.045,0.011,0.3,0.3)};
     };
     if(build and:{bigBuild.not} and:{partBar>=(partBars-2)}){
@@ -111,6 +134,17 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
         var answer=pitch.value(ctx.degree+[4,7,4,3].wrapAt(ctx.patternID ? 0))-pitch.value(ctx.degree);
         // The bass leaves on the last beat of a big build.
         if(buildLast){bassSteps=bassSteps.select {|step|step<12}};
+        // bassLine: a written line instead of root notes. Each bar lists [step, degrees above
+        // the chord root, beats, gain]; it follows the chord and stays in the scale.
+        if(spec[\bassLine].notNil and:{space.not}){
+            var line=spec.bassLine.wrapAt(local);
+            if(buildLast){line=line.select {|hit|hit[0]<12}};
+            line.do {|hit|
+                add.value(0,\djBass,spec.bassVoice,hit[0],rootNote+pitch.value(ctx.degree+hit[1])-pitch.value(ctx.degree),
+                    hit[2],0.20*(hit[3] ? 1),0.34+(lift*0.045));
+            };
+            bassSteps=[];
+        };
         bassSteps.do {|step,i|
             var bassNote=rootNote;
             // A single, small answer at a phrase ending, not a new bass tune.
@@ -152,6 +186,14 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
             if(build){gain=gain*(0.73+(lift*0.06))};
             if(ctx.returning==true){gain=gain*1.045};
             if(i>0){gain=gain*0.88};
+            // leadChords: every hit is a stab of the sounding chord, with the melody note on top.
+            // The two notes under it go to the chord lane, so the lead stays one note at a time.
+            if(spec[\leadChords]==true){
+                note=landing.value(note);
+                ((note-11)..(note-1)).select {|n|tones.includes(n%12)}.keep(-2).do {|n,k|
+                    add.value(2,\djStab,ctx.lead.voice,step,n,sustain,gain,ctx.lead.tone+(lift*0.035),(k*0.5)-0.25);
+                };
+            };
             add.value(1,\djHook,ctx.lead.voice,step,note,sustain,gain,ctx.lead.tone+(lift*0.035),0);
             melody.add((step:step,note:note,duration:sustain,landing:isLanding,chordTones:tones,phrase:phrase));
         };
@@ -165,7 +207,7 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
             };
         };
     };
-    (events:events.asArray,melody:melody.asArray,tones:tones,degree:ctx.degree,rootNote:rootNote);
+    (events:~djSongStyleVoices.value(events.asArray,spec),melody:melody.asArray,tones:tones,degree:ctx.degree,rootNote:rootNote);
 };
 // The approved one-minute arrangement: drums 0-3, groove 4-7, hook 8-15, space 16-19,
 // build 20-23, hook return 24-31, resolving to the tonic on the last bar.
@@ -181,7 +223,7 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
 ~djSongStyleLiveBar={|plan,local,section,partBar,partBars,hook,fill,patternID|
     var spec=plan.palette.songStyle,tonic,ctx,form,drop=section==\drop,late=partBar>=(partBars/2);
     if(plan[\styleState].isNil){
-        var leads=~djSongStyleLeadChoices,all=leads++~djSongStyleBangerLeads,choice,chosen;
+        var leads=~djSongStyleLeadChoices,all=leads++~djSongStyleBangerLeads++~djSongStyleGrooveboxLeads,choice,chosen;
         plan.styleState=~djSongStyleState.value;
         if(spec[\answerVoice].notNil){
             // A banger always plays its approved lead, answered by its approved second voice.
@@ -229,7 +271,7 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
         lift:(form[\late]==true) and:{drop} and:{late},
         section:case {[\hook,\drop].includes(section)}{\hook} {[\space,\breakdown].includes(section)}{\space}
             {section==\buildup}{\build} {section==\intro}{\intro} {true}{\groove});
-    ~djDrumVariantBar.value(~djSongStyleBar.value(spec,ctx,plan.styleState).events,plan.styleDrums,spec,ctx).collect {|event|
+    ~djSongStyleVoices.value(~djDrumVariantBar.value(~djSongStyleBar.value(spec,ctx,plan.styleState).events,plan.styleDrums,spec,ctx),spec).collect {|event|
         event.putAll((deck:plan.deck,track:(plan.deck*4)+event.lane,swing:0,ghost:false,
             color:plan.palette.color,seed:event.seed+(plan.serial*100003)));
     };

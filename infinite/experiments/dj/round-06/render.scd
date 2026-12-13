@@ -44,7 +44,7 @@ try {
                     lift:(flags[\lift]==true) and:{partBar>=(flags[\liftFrom] ? 0)},
                     answer:if((flags[\answer]==true) and:{partBar>=(flags[\answerFrom] ? 0)}){answer});
                 var barEvents=~djSongStyleBar.value(spec,ctx,state).events;
-                ~djDrumVariantBar.value(barEvents,drums,spec,ctx).do {|event|
+                ~djSongStyleVoices.value(~djDrumVariantBar.value(barEvents,drums,spec,ctx),spec).do {|event|
                     // 06-b: the breakdown's chord bed swells and the melody comes forward.
                     if(flags[\swell]==true){
                         if(event.role==\djPad){event.amp=event.amp*2.4};
@@ -100,7 +100,7 @@ try {
         };
     };
     if(study=='bangers-b' or:{study==\groovebox}){
-        var songs=if(study==\groovebox){(dj+/+"melodic-round/groovebox.scd").load}{(root+/+"recipes-b.scd").load},leads=~djSongStyleLeadChoices++~djRound06Leads,ids="ABCDEFGH";
+        var songs=if(study==\groovebox){(dj+/+"melodic-round/groovebox.scd").load}{(root+/+"recipes-b.scd").load},leads=~djSongStyleLeadChoices++~djRound06Leads++~djSongStyleGrooveboxLeads,ids="ABCDEFGH";
         // Longer groove, so the space comes later, and the space is a real breakdown:
         // no drums or bass, the whole melody over a swelling chord bed.
         var parts=[[\intro,4],[\groove,8,(static:true)],[\hook,8],[\space,8,(bare:true,swell:true)],

@@ -238,9 +238,13 @@ All six approved: "Keep all 6 drum variants!" (classic, open hats, rolling sixte
 
 ## Groovebox songs (2026-12-13)
 
-Requested on 2026-12-13: "Songs are great... inject some of them into my infinite dj repo". Three songs written for the GRV-8 groovebox are now live song styles L to N on the EDM channel (`melodic-round/groovebox.scd`): First Light (A minor, rolling sub, supersaw), Acid Rain (A minor acid, saw pluck) and Glass House (D minor melodic house, 3-3-2 sub, clean pluck). They follow the banger rules: own lead and answer voice, banger or big-build form, one drum variant per song. The groovebox's drum and bass song, Night Bus, is left out: the grammar is four on the floor.
+Requested on 2026-12-13: "Bring those songs to the repertoire of the infinite dj in supercollider. Fix or add synth defs as needed. The songs in the grv8 sound awesome". Three songs written for the GRV-8 groovebox are now live song styles L to N on the EDM channel (`melodic-round/groovebox.scd`): First Light, Acid Rain and Glass House. The groovebox's drum and bass song, Night Bus, is left out: the grammar is four on the floor.
 
-The praise was for the songs in the groovebox's own sounds. In these voices they have not been heard yet, so this is not a listening-round approval. Render them in the 06-b arrangement with `round-06/render.scd <dir> groovebox`.
+They play on the groovebox's own sounds, ported as `grv8*` SynthDefs in `melodic-round/groovebox-instruments.scd` (kicks, clap, hats, shaker, rim, snare, basses, supersaw stabs, keys, pad, FM pluck, sweep). Four additions to the song-style grammar carry the songs across, all off unless a spec sets them: `voices` swaps sounds by role (also after the drum variant), `bassLine` is a written bass that follows the chord and scale, `leadChords` plays the hook as chord stabs with the two lower notes in the chord lane, and `shaker` adds the song's sixteenths. `bassTop` lowers the bass register to the groovebox's A1. Otherwise they follow the banger rules: own lead and answer voice, banger or big-build form, one drum variant per song, any generated key.
+
+What changed from the groovebox: the lines follow the DJ's generated chords instead of the fixed progression, Acid Rain's one chromatic note (D#) became a D, the deck's own ducking, echo, reverb and master replace the groovebox's, and voice levels are set so the songs sit at the loudness of the round 06 bangers.
+
+The praise was for the songs in the groovebox. These ports have not been heard yet, so this is not a listening-round approval. Render them in the 06-b arrangement with `round-06/render.scd <dir> groovebox`.
 
 | Clip | Song | Decision |
 | --- | --- | --- |

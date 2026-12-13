@@ -86,8 +86,24 @@ try {
             "Song styles did not vary key, tempo, form and mode");
     };
     // Bangers add the supersaw and saw pluck; they always play their own approved lead.
-    assert.value(neonLeads==Set[\neonSoftKeys,\neonCleanPluck,\none,\r06Supersaw,\r06SawPluck],
-        "Styles did not rotate soft keys, clean pluck, the banger leads and no lead: "++neonLeads.asString);
+    // The groovebox songs add their own stabs and FM pluck.
+    assert.value(neonLeads==Set[\neonSoftKeys,\neonCleanPluck,\none,\r06Supersaw,\r06SawPluck,\grv8Stab,\grv8AcidStab,\grv8Pluck],
+        "Styles did not rotate soft keys, clean pluck, the banger and groovebox leads and no lead: "++neonLeads.asString);
+    // A groovebox song keeps the groovebox kit whatever drum variant it takes.
+    ~djSongStyles.select {|spec|spec[\voices].notNil}.do {|spec|
+        ~djDrumVariants.do {|variant|
+            var state=~djSongStyleState.value;
+            16.do {|bar|
+                var ctx=(section:\hook,local:bar,partBar:bar,partBars:16,degree:0,scale:spec.scale,tonic:spec.tonic,
+                    hook:true,fill:false,patternID:0,stabs:true,lift:true);
+                var events=~djSongStyleVoices.value(~djDrumVariantBar.value(~djSongStyleBar.value(spec,ctx,state).events,variant.id,spec,ctx),spec);
+                assert.value(events.every {|e|e.voice.asString.beginsWith("grv8") or:{e.voice==\djImpact}},
+                    "A groovebox song played a voice from another kit: "++spec.name);
+                assert.value(events.select {|e|e.lane==0}.every {|e|spec.scale.includes((e.midinote-spec.tonic)%12)},
+                    "A written bass line left the scale: "++spec.name);
+            };
+        };
+    };
     assert.value(~djDrumVariants.every {|v|drums.includes([\edme,v.id])},"EDM styles did not rotate the six drum variants: "++drums.asString);
     assert.value(drums.includes(\toms),"The tribal variant never played its toms");
     assert.value(bare.includes("C"),"Night Signal never played a groove-free breakdown");
