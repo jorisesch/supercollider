@@ -46,11 +46,19 @@ defs=[
     kick.value(\grv8AcidKick,48,0.38,0.5,0.5),      // Acid Rain
     kick.value(\grv8HouseKick,44,0.5,0.2,0.3),      // Glass House
     kick.value(\grv8BusKick,55,0.22,0.4,0.6,5),     // Night Bus
+    kick.value(\grv8TranceKick,47,0.4,0.35,0.5),    // Aurora Line
+    kick.value(\grv8TechnoKick,42,0.6,0.6,0.35),    // Concrete
+    kick.value(\grv8WaveKick,48,0.35,0.3,0.5),      // Neon Static
     bass.value(\grv8Bass,0.3,0.5,420,0.35,0.6,0.15,0.3,0.05),
     bass.value(\grv8AcidBass,0,0.15,320,0.85,0.75,0.12,0.55,0.03),
     bass.value(\grv8HouseBass,0.7,0.6,480,0.15,0.35,0.2,0.15,0.08),
     bass.value(\grv8Reese,0.15,0.7,520,0.4,0.3,0.3,0.7,0.1),   // Night Bus
+    bass.value(\grv8TranceBass,0.2,0.6,500,0.25,0.5,0.12,0.3,0.04),   // Aurora Line
+    bass.value(\grv8Rumble,0,0.9,180,0.2,0.3,0.2,0.5,0.15),           // Concrete
+    bass.value(\grv8WaveBass,0,0.5,600,0.2,0.4,0.18,0.25,0.06),       // Neon Static
     stab.value(\grv8Stab,0.25,3000,0.4,0.15,0.8),
+    stab.value(\grv8Lead,0.4,2500,0.3,0.3,0.8),        // Aurora Line and Neon Static: the singing lead
+    stab.value(\grv8DubStab,0.2,1200,0.5,0.4,0.8),     // Concrete's dub chord
     stab.value(\grv8AcidStab,0.4,2200,0.4,0.25,0.8),
     stab.value(\grv8Keys,0.15,1500,0.3,0.35,0.77),
     stab.value(\grv8BusStab,0.35,2600,0.4,0.3,0.8),

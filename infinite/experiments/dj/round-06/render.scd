@@ -1,7 +1,7 @@
 // Listening round 06. Offline only; the live generator is unchanged.
 // sclang render.scd <output-dir> bangers   Six new EDM and techno songs in the approved song-style grammar
 // sclang render.scd <output-dir> bangers-b Revision after the first listen: new hooks and leads, a later, fuller space
-// sclang render.scd <output-dir> groovebox The three GRV-8 groovebox songs (melodic-round/groovebox.scd) in the 06-b arrangement
+// sclang render.scd <output-dir> groovebox The GRV-8 groovebox songs (melodic-round/groovebox.scd) in the 06-b arrangement
 // sclang render.scd <output-dir> drums     Drum variants on the approved Violet Afterburn (soft keys)
 (
 var root=thisProcess.nowExecutingPath.dirname,dj=root.dirname,output=thisProcess.argv.at(0);

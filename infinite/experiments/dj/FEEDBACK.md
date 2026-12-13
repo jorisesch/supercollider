@@ -257,3 +257,24 @@ The praise was for the songs in the groovebox. These ports have not been heard y
 "Night bus can go to pop or dubstep". It went to London Dubstep, the closer fit for a drum and bass song: palette 4 in `dubstep-style.scd`, with its own bar function `~djNightBusBar` and the groovebox's sounds (`grv8BusKick`, `grv8BusSnare`, `grv8Ride`, `grv8Ghost`, `grv8Reese`, `grv8BusStab`, `grv8Pad`). Two-step kick and snare with ghost hits, the held reese in two-bar cells, pad and chord stabs; hooks and drops add the ride and the rolling bass, a buildup ends in the snare roll, breakdowns keep ghost hits, stabs and pad. It follows the generated key, scale and chords.
 
 The groovebox plays it at 174 BPM. The channel runs at 136 to 146, so here it is a 140 two-step and no longer drum and bass tempo. It is in the rotation but never opens a set (`engine.scd`, palettes with a `song`). Not heard yet: Pending.
+
+### More groovebox songs and forms (2026-12-13)
+
+Requested on 2026-12-13: "You have a few hours to code more features or better features. More songs. More forms". Three of the four songs added to the groovebox that day are live song styles O to Q on the EDM channel: Aurora Line (trance), Concrete (hypnotic techno) and Neon Static (synthwave). Low Tide is two-step garage and stays in the groovebox.
+
+New voices in `melodic-round/groovebox-instruments.scd`: `grv8TranceKick`, `grv8TechnoKick`, `grv8WaveKick`, `grv8TranceBass`, `grv8Rumble`, `grv8WaveBass`, `grv8Lead` and `grv8DubStab`. One addition to the grammar, off unless a spec sets it: `arp`, the song's arpeggio on the FM pluck over the sounding chord (Aurora Line and Neon Static). Neon Static keeps its half-time kick and backbeat snare through `kicks` and `voices`.
+
+Two forms for the groovebox songs only (`~djSongStyleForms`, chosen in `~djSongStyleFormsFor`), built from the round 05 options: "Teased hook and big drop" (the banger form, with the first hook only hinted at) and "Breakdown and rising drop" (the drop starts with melody and stabs; answers and shaker join halfway). Songs A to K keep the forms they were approved with.
+
+Nothing here has been heard. Render with `round-06/render.scd <dir> groovebox` (clips D to F; the render uses the 06-b arrangement, so the two new forms are only heard live).
+
+| Clip | Song | Decision |
+| --- | --- | --- |
+| D | Aurora Line | Pending |
+| E | Concrete | Pending |
+| F | Neon Static | Pending |
+
+| Form | Decision |
+| --- | --- |
+| Teased hook and big drop | Pending |
+| Breakdown and rising drop | Pending |

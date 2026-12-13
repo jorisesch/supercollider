@@ -3,8 +3,8 @@
 var root=thisProcess.nowExecutingPath.dirname,drums=Set.new,neonLeads=Set.new,bare=Set.new,forms=Set.new,features=Set.new,assert={|ok,message|if(ok.not){Error(message).throw}};
 try {
     (root+/+"engine.scd").load;(root+/+"instruments.scd").load;
-    // Five round 04 songs, six round 06 bangers (approved 2026-12-09) and three groovebox songs (2026-12-13).
-    assert.value(~djSongStyles.size==14,"Expected fourteen song styles");
+    // Five round 04 songs, six round 06 bangers (approved 2026-12-09) and six groovebox songs (2026-12-13).
+    assert.value(~djSongStyles.size==17,"Expected seventeen song styles");
     [\edme,\pop].do {|channel|
         var expected=~djSongStyles.select {|spec|spec.channel==channel}.collect(_.name).asSet;
         var heard=Set.new,keys=Set.new,bpms=Set.new,lengths=Set.new,modes=Set.new,seen=Set.new;
@@ -36,9 +36,11 @@ try {
                         if(plan.styleDrums!=\tribal){assert.value(mine.every {|e|e.role!=\eTom},"Toms outside the tribal variant")};
                         if(spec[\answerVoice].notNil){
                             assert.value(plan.styleLead.voice==spec.leadVoice and:{plan.styleAnswer.voice==spec.answerVoice},"Banger lost its approved lead or answer");
-                            assert.value([\banger,\build].includes(plan.styleForm.id),"Banger played a form without the big build");
+                            assert.value(plan.styleForm[\bigBuild]==true and:{plan.styleForm[\banger]==true or:{plan.styleForm.id==\build}},"Banger played a form without the big build");
+                            // The two groovebox forms are for the groovebox songs only.
+                            assert.value(plan.styleForm[\groovebox]!=true or:{spec[\voices].notNil},"A round 06 banger played a groovebox form");
                         }{
-                            assert.value(plan.styleForm.id!=\banger,"Round 04 style played the banger form");
+                            assert.value(plan.styleForm[\banger]!=true,"Round 04 style played a banger form");
                         };
                         // Round 05 forms: each feature only where its form allows it.
                         mine.do {|e|
@@ -87,7 +89,7 @@ try {
     };
     // Bangers add the supersaw and saw pluck; they always play their own approved lead.
     // The groovebox songs add their own stabs and FM pluck.
-    assert.value(neonLeads==Set[\neonSoftKeys,\neonCleanPluck,\none,\r06Supersaw,\r06SawPluck,\grv8Stab,\grv8AcidStab,\grv8Pluck],
+    assert.value(neonLeads==Set[\neonSoftKeys,\neonCleanPluck,\none,\r06Supersaw,\r06SawPluck,\grv8Stab,\grv8AcidStab,\grv8Pluck,\grv8Lead,\grv8DubStab],
         "Styles did not rotate soft keys, clean pluck, the banger and groovebox leads and no lead: "++neonLeads.asString);
     // A groovebox song keeps the groovebox kit whatever drum variant it takes.
     ~djSongStyles.select {|spec|spec[\voices].notNil}.do {|spec|
@@ -107,7 +109,7 @@ try {
     assert.value(~djDrumVariants.every {|v|drums.includes([\edme,v.id])},"EDM styles did not rotate the six drum variants: "++drums.asString);
     assert.value(drums.includes(\toms),"The tribal variant never played its toms");
     assert.value(bare.includes("C"),"Night Signal never played a groove-free breakdown");
-    assert.value(forms==Set[\classic,\build,\payoff,\journey,\banger],"Styles did not rotate the five forms: "++forms.asString);
+    assert.value(forms==Set[\classic,\build,\payoff,\journey,\banger,\tease,\rising],"Styles did not rotate the seven forms: "++forms.asString);
     assert.value(features==Set[\riser,\impact,\stabs,\shaker,\answer],"A form feature never played: "++features.asString);
     // The approved arrangement still uses the same grammar.
     ~djSongStyles.do {|spec|
