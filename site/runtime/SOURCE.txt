@@ -25,5 +25,5 @@ Individual file hashes are in SHA256SUMS.
 
 The site build adjusts scsynth.js to expose the browser AudioContext separately
 from its numeric handle, and raises the audio engine's fixed memory from
-16 MiB to 32 MiB in scsynth.js and scsynth.wasm. The vendored runtime stays
+16 MiB to 20 MiB in scsynth.js and scsynth.wasm. The vendored runtime stays
 byte-for-byte upstream. SHA256SUMS lists the hashes for each copy of the runtime.
