@@ -4,6 +4,41 @@ var root = ~webSourceRoot ? "/infinite";
 var server = Server.default, ready = false, generation = 0;
 var graph, engine, clock, player, mode, energy = 0.5;
 var close, reportError, setControls, applyEnergy, playDJ, playSoundscape, loadError, failureListener;
+// The audio engine's memory holds only the selected channel's instruments: Rock's
+// physical guitars alone are most of the instrument memory and no other channel uses them.
+var defSets, loadedDefs = Set.new, loadingDefs = false, useDefs;
+
+// alive returns false once a newer Play or channel change takes over.
+useDefs = { |channel, alive|
+    var wanted = defSets[if([\rock, \soundscape].includes(channel)) { channel } { \dj }];
+    var names = wanted.collect(_.name).asSet;
+    var unused = loadedDefs.reject { |name| names.includes(name) };
+    if(unused.notEmpty) {
+        // Let the previous graph finish its fade and free (0.24 s), then free its
+        // instruments first, so two channels' instruments never share the fixed memory.
+        0.3.wait;
+        if(alive.value.not) { Error("superseded").throw };
+        server.sendMsg('/d_free', *unused.asArray);
+        loadedDefs.removeAll(unused);
+        server.sync;
+    };
+    loadingDefs = true;
+    loadError = nil;
+    wanted.do { |def|
+        if(alive.value and: { loadedDefs.includes(def.name).not }) {
+            server.sendMsg('/d_recv', def.asBytes);
+            // Bound allocations in the fixed WASM heap while definitions are compiled.
+            server.sync;
+            loadedDefs.add(def.name);
+        };
+    };
+    loadingDefs = false;
+    if(alive.value.not) { Error("superseded").throw };
+    if(loadError.notNil) {
+        loadedDefs.clear;
+        Error(loadError).throw;
+    };
+};
 
 reportError = { |message| ("WEB_DJ error " ++ message).postln };
 close = {
@@ -137,12 +172,14 @@ playSoundscape = { |session, currentGraph|
                     var currentGraph, soundscape, bpm, mix, mixBus, actualSeed;
                     mode = channel.asSymbol;
                     soundscape = mode == \soundscape;
+                    if(soundscape.not) { mode = ~djResolveChannel.value(mode) };
+                    useDefs.value(if(soundscape) { \soundscape } { if(mode == \rock) { \rock } { \dj } },
+                        { token == generation });
                     actualSeed = if(seed.isNil) { ~djFreshSeed.value } { seed };
                     if(soundscape) {
                         engine = ~makeInfiniteEngine.value(\soundscape, actualSeed);
                         bpm = engine.bpm;
                     } {
-                        mode = ~djResolveChannel.value(mode);
                         bpm = if(mode == \edme) { 134 } { ~djDefaultBpm.value(mode) };
                         engine = ~makeDJEngine.value(actualSeed, bpm, (channel: mode));
                         engine[\webLog] = (seed: actualSeed, bpm: bpm, channel: mode,
@@ -212,8 +249,8 @@ try {
     server.options.numInputBusChannels = 0;
     server.options.numOutputBusChannels = 2;
     server.options.numWireBufs = 128;
-    // The site build gives the audio engine 32 MiB (scripts/build_site.py); the rest
-    // holds the instrument definitions.
+    // The site build gives the audio engine 20 MiB (scripts/build_site.py); the rest
+    // holds the engine and the selected channel's instruments.
     server.options.memSize = 8192;
     // Leave space for the old and new graphs during the channel fade.
     server.options.numAudioBusChannels = 512;
@@ -229,7 +266,7 @@ try {
             });
             failureListener = OSCFunc({ |message|
                 var detail = message.drop(1).join(" ");
-                if(ready.not) {
+                if(ready.not or: { loadingDefs }) {
                     loadError = detail;
                 } {
                     if(graph.notNil) {
@@ -240,11 +277,24 @@ try {
             }, '/fail', server.addr);
             // Use OSC directly. Large Rock graphs otherwise use /d_load, which
             // cannot share files between the two WebAssembly modules.
-            (~djDefs ++ ~infiniteDefs ++ [output]).do { |def|
-                server.sendMsg('/d_recv', def.asBytes);
-                // Bound allocations in the fixed WASM heap while definitions are compiled.
-                server.sync;
-            };
+            // The masters (djMaster, djPopMaster) stay with every DJ channel's set. Live Rock
+            // (tone version 6) uses one deck (~djMixSpec) and always sets a pickup
+            // (engine.scd), so its guitar notes play only the two pickup voices.
+            defSets = (
+                rock: ~djDefs.select { |def|
+                    var name = def.name.asSymbol;
+                    case
+                    { [\rockDeck, \rockGuitarDeck, \rockHumbuckerDeck, \rockPhysicalDeck].includes(name) }
+                        { name == ~djMixSpec.value(\rock, 6).deck }
+                    { [\rockGuitar, \rockExpressiveGuitar, \rockPhysicalGuitar, \rockHumbuckerGuitar].includes(name) }
+                        { false }
+                    { name.asString.beginsWith("rock") or: { name == \djMaster } };
+                },
+                dj: ~djDefs.reject { |def| def.name.asString.beginsWith("rock") },
+                soundscape: ~infiniteDefs
+            );
+            server.sendMsg('/d_recv', output.asBytes);
+            server.sync;
             if(loadError.notNil) {
                 Error(loadError).throw;
             };

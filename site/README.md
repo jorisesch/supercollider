@@ -8,7 +8,7 @@ Pop uses the strong compression setting selected in the listening comparison, wi
 
 After a deployment, an older tab reloads once if the page, player and music bundle have different versions. It keeps the selected channel and Energy setting. A set that is already playing continues with the music sources it loaded. The WebAssembly runtime has its own version, so music updates can reuse the cached runtime.
 
-During startup, instrument definitions are uploaded one at a time so the fixed audio runtime can finish compiling each definition before receiving the next. A fatal worker error stops startup or displays a restart prompt during playback.
+The audio engine holds only the selected channel's instruments: Rock's guitars, the shared DJ instruments for EDM, Pop and London Dubstep, or the Soundscape voices. Pressing Play or changing between those groups frees the previous channel's instruments after its fade and uploads the new ones, one at a time, so the fixed audio runtime can finish compiling each definition before receiving the next. A fatal worker error stops startup or displays a restart prompt during playback.
 
 During startup, the browser forwards at most one status reply per poll and pauses status replies while login and server tree setup finish. This prevents queued replies during slow or paused audio startup from triggering repeated logins and duplicate server setup. Normal status updates resume after the server boots.
 
