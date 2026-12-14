@@ -24,5 +24,6 @@ Artifact SHA-256 a5dd79adf9562ec8d8a70a56ab7d04b8a5b35c7a8a45dc14465ade14ef30867
 Individual file hashes are in SHA256SUMS.
 
 The site build adjusts scsynth.js to expose the browser AudioContext separately
-from its numeric handle. The vendored runtime stays
+from its numeric handle, and raises the audio engine's fixed memory from
+16 MiB to 32 MiB in scsynth.js and scsynth.wasm. The vendored runtime stays
 byte-for-byte upstream. SHA256SUMS lists the hashes for each copy of the runtime.
