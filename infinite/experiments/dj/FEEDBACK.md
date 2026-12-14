@@ -244,19 +244,19 @@ They play on the groovebox's own sounds, ported as `grv8*` SynthDefs in `melodic
 
 What changed from the groovebox: the lines follow the DJ's generated chords instead of the fixed progression, Acid Rain's one chromatic note (D#) became a D, the deck's own ducking, echo, reverb and master replace the groovebox's, and voice levels are set so the songs sit at the loudness of the round 06 bangers.
 
-The praise was for the songs in the groovebox. These ports have not been heard yet, so this is not a listening-round approval. Render them in the 06-b arrangement with `round-06/render.scd <dir> groovebox`.
+The praise was for the songs in the groovebox. All three were approved on 2026-12-13: "The songs can all be released". Render them in the 06-b arrangement with `round-06/render.scd <dir> groovebox`.
 
 | Clip | Song | Decision |
 | --- | --- | --- |
-| A | First Light | Pending |
-| B | Acid Rain | Pending |
-| C | Glass House | Pending |
+| A | First Light | Approved. "The songs can all be released" |
+| B | Acid Rain | Approved. "The songs can all be released" |
+| C | Glass House | Approved. "The songs can all be released" |
 
 ### Night Bus (2026-12-13)
 
 "Night bus can go to pop or dubstep". It went to London Dubstep, the closer fit for a drum and bass song: palette 4 in `dubstep-style.scd`, with its own bar function `~djNightBusBar` and the groovebox's sounds (`grv8BusKick`, `grv8BusSnare`, `grv8Ride`, `grv8Ghost`, `grv8Reese`, `grv8BusStab`, `grv8Pad`). Two-step kick and snare with ghost hits, the held reese in two-bar cells, pad and chord stabs; hooks and drops add the ride and the rolling bass, a buildup ends in the snare roll, breakdowns keep ghost hits, stabs and pad. It follows the generated key, scale and chords.
 
-The groovebox plays it at 174 BPM. The channel runs at 136 to 146, so here it is a 140 two-step and no longer drum and bass tempo. It is in the rotation but never opens a set (`engine.scd`, palettes with a `song`). Not heard yet: Pending.
+The groovebox plays it at 174 BPM. The channel runs at 136 to 146, so here it is a 140 two-step and no longer drum and bass tempo. It is in the rotation but never opens a set (`engine.scd`, palettes with a `song`). Approved on 2026-12-13 with the other groovebox songs: "The songs can all be released".
 
 ### More groovebox songs and forms (2026-12-13)
 
@@ -266,13 +266,13 @@ New voices in `melodic-round/groovebox-instruments.scd`: `grv8TranceKick`, `grv8
 
 Two forms for the groovebox songs only (`~djSongStyleForms`, chosen in `~djSongStyleFormsFor`), built from the round 05 options: "Teased hook and big drop" (the banger form, with the first hook only hinted at) and "Breakdown and rising drop" (the drop starts with melody and stabs; answers and shaker join halfway). Songs A to K keep the forms they were approved with.
 
-Nothing here has been heard. Render with `round-06/render.scd <dir> groovebox` (clips D to F; the render uses the 06-b arrangement, so the two new forms are only heard live).
+The three songs were approved on 2026-12-13: "The songs can all be released". That verdict named the songs, so the two forms stay Pending until they are judged on their own. Render with `round-06/render.scd <dir> groovebox` (clips D to F; the render uses the 06-b arrangement, so the two new forms are only heard live).
 
 | Clip | Song | Decision |
 | --- | --- | --- |
-| D | Aurora Line | Pending |
-| E | Concrete | Pending |
-| F | Neon Static | Pending |
+| D | Aurora Line | Approved. "The songs can all be released" |
+| E | Concrete | Approved. "The songs can all be released" |
+| F | Neon Static | Approved. "The songs can all be released" |
 
 | Form | Decision |
 | --- | --- |
