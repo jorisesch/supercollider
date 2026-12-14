@@ -72,8 +72,26 @@ def build_site(output, repository_url):
     if glue.count(upstream) != 1:
         raise SystemExit('Unexpected SuperCollider audio context binding')
     glue = glue.replace(upstream, b'Module["getWebAudioContext"]=()=>EmAudio[Module["getAudioContext"]()];')
+    # The upstream audio engine has a fixed 16 MiB memory that cannot grow. Half of it is
+    # the real-time pool (memSize in dj.scd), and the instrument definitions no longer fit
+    # in the rest, so scsynth aborted with OOM while they were uploaded. Give it 32 MiB:
+    # the default size in the glue code and the import limits in the module must agree.
+    memory = (b'Module["INITIAL_MEMORY"]||16777216;', b'Module["INITIAL_MEMORY"]||33554432;')
+    if glue.count(memory[0]) != 1:
+        raise SystemExit('Unexpected SuperCollider audio engine memory size')
+    glue = glue.replace(*memory)
     synth.write_bytes(glue)
     checksums[synth.name] = hashlib.sha256(glue).hexdigest()
+    engine = output / 'runtime/scsynth.wasm'
+    module = engine.read_bytes()
+    # Import "a"."a": shared memory (flags 3) with minimum and maximum of 256 pages (16 MiB),
+    # patched to 512 pages (32 MiB). Both are two-byte LEB128 values, so offsets stay put.
+    limits = (b'\x01a\x01a\x02\x03\x80\x02\x80\x02', b'\x01a\x01a\x02\x03\x80\x04\x80\x04')
+    if module.count(limits[0]) != 1:
+        raise SystemExit('Unexpected SuperCollider audio engine memory import')
+    module = module.replace(*limits)
+    engine.write_bytes(module)
+    checksums[engine.name] = hashlib.sha256(module).hexdigest()
     (output / 'runtime/SHA256SUMS').write_text(
         ''.join(f'{digest}  {name}\n' for name, digest in checksums.items()), encoding='ascii'
     )

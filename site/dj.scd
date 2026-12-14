@@ -212,7 +212,8 @@ try {
     server.options.numInputBusChannels = 0;
     server.options.numOutputBusChannels = 2;
     server.options.numWireBufs = 128;
-    // The pinned WebAssembly build reserves a 16 MiB linear memory.
+    // The site build gives the audio engine 32 MiB (scripts/build_site.py); the rest
+    // holds the instrument definitions.
     server.options.memSize = 8192;
     // Leave space for the old and new graphs during the channel fade.
     server.options.numAudioBusChannels = 512;
