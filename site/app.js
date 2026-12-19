@@ -244,6 +244,7 @@ async function initialize() {
       locateFile: (file) => file === `${name}.js` ? moduleURL.href : runtimeURL(file).href,
       mainScriptUrlOrBlob: moduleURL.href,
       wasmBinary: new Uint8Array(wasm),
+      ...(name === "scsynth" ? { djAudioContext: audioContext } : {}),
       onAbort: () => runtimeFailed(name),
       printErr: (line) => {
         console.error(`[${name}]`, line);
@@ -314,9 +315,11 @@ async function initialize() {
       try {
         synth.boot(options);
         const started = performance.now();
+        let observedContext;
         const check = setInterval(() => {
           const context = synth.getWebAudioContext();
-          if (context && context !== audioContext) {
+          if (context && context !== observedContext) {
+            observedContext = context;
             audioContext = context;
             if (context.state !== "running") {
               context.resume().catch(() => {});
@@ -371,9 +374,20 @@ async function start() {
   const selected = channel.value;
   show("loading", initialized ? "Starting set…" : "Downloading SuperCollider…");
   try {
+    // Request audio synchronously in the Play gesture, before any downloads
+    // or interpreter startup. Never wait for permission on the boot timers.
+    if (!audioContext) {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) throw new StartupError("This browser doesn’t support Web Audio.");
+      audioContext = new Context({ latencyHint: "interactive", sampleRate: 48000 });
+    }
+    if (audioContext.state !== "running" && !await resumeAudio()) {
+      promptForAudio(start);
+      return;
+    }
     initialized ??= initialize();
     if (!await initialized) return;
-    if (audioContext && audioContext.state !== "running" && !await resumeAudio()) {
+    if (audioContext.state !== "running" && !await resumeAudio()) {
       promptForAudio(start);
       return;
     }
