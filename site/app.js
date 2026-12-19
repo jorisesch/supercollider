@@ -13,7 +13,7 @@ const runtimeVersion = "__INFINITE_DJ_RUNTIME__";
 manifestURL.searchParams.set("v", appVersion);
 const releaseSettingsKey = "infinite-dj-release-settings";
 let recovery = new URL(location.href).searchParams.get("retry");
-let language, audioContext, initialized, unlockAudio, latestTrack;
+let language, audioContext, prepared, initialized, unlockAudio, latestTrack;
 let state = "loading";
 // MIDI export stays hidden until it is offered publicly; add ?midi to the page URL to try it.
 let midiChunks = null;
@@ -224,7 +224,7 @@ function refreshRelease(update) {
   return false;
 }
 
-async function initialize() {
+async function preparePlayer() {
   if (pageVersion !== appVersion) return refreshRelease(appVersion);
   const runtimeURL = (name) => {
     const url = new URL(name, runtime);
@@ -244,7 +244,6 @@ async function initialize() {
       locateFile: (file) => file === `${name}.js` ? moduleURL.href : runtimeURL(file).href,
       mainScriptUrlOrBlob: moduleURL.href,
       wasmBinary: new Uint8Array(wasm),
-      ...(name === "scsynth" ? { djAudioContext: audioContext } : {}),
       onAbort: () => runtimeFailed(name),
       printErr: (line) => {
         console.error(`[${name}]`, line);
@@ -260,7 +259,7 @@ async function initialize() {
     startupStep("Couldn’t download the music sources.", () => download(manifestURL, (result) => result.json(), "no-cache"), DownloadError),
   ]);
   if (manifest.version !== appVersion) return refreshRelease(manifest.version || "latest");
-  status.textContent = "Starting SuperCollider…";
+  if (state !== "unlock") status.textContent = "Starting SuperCollider…";
   const [synth, lang] = await Promise.all([
     startupStep("Couldn’t initialize the audio engine.", createSynth),
     startupStep("Couldn’t initialize the language runtime.", createLang),
@@ -313,6 +312,7 @@ async function initialize() {
   window.bootServer = (options) => {
     setTimeout(() => {
       try {
+        synth.djAudioContext = audioContext;
         synth.boot(options);
         const started = performance.now();
         let observedContext;
@@ -357,10 +357,21 @@ async function initialize() {
       clearInterval(probe);
     }
   });
+  await startupStep("Couldn’t prepare the instruments.", async () => {
+    const loaded = awaitEngine("prepared", 35000);
+    lang.runCode(`"/${manifest.entry}".load;`);
+    await loaded;
+  });
+  if (state === "idle") status.textContent = "Ready to play.";
+  return true;
+}
+
+async function initialize() {
+  if (!await (prepared ??= preparePlayer())) return false;
   status.textContent = "Connecting to browser audio…";
   await startupStep("SuperCollider couldn’t connect to browser audio.", async () => {
     const ready = awaitEngine("ready", 35000);
-    lang.runCode(`"/${manifest.entry}".load;`);
+    language.runCode("~webBoot.value;");
     await ready;
   });
   return true;
@@ -372,10 +383,9 @@ function setEnergy() {
 
 async function start() {
   const selected = channel.value;
-  show("loading", initialized ? "Starting set…" : "Downloading SuperCollider…");
+  show("loading", initialized ? "Starting set…" : "Preparing music…");
   try {
-    // Request audio synchronously in the Play gesture, before any downloads
-    // or interpreter startup. Never wait for permission on the boot timers.
+    // Unlock audio inside Play, even when preparation is still running.
     if (!audioContext) {
       const Context = window.AudioContext || window.webkitAudioContext;
       if (!Context) throw new StartupError("This browser doesn’t support Web Audio.");
@@ -407,7 +417,7 @@ play.addEventListener("click", async () => {
   if (state === "error") {
     recovery = String(Date.now());
     if (retryDownload) {
-      initialized = null;
+      prepared = initialized = null;
       await start();
     } else {
       const url = new URL(location.href);
@@ -510,7 +520,12 @@ async function enablePlayer() {
     } catch (error) {
       console.debug("Could not restore player settings", error);
     }
-    show("idle", "Ready to play.");
+    show("idle", "Preparing music…");
+    // Keep Play active. Early taps join this work and unlock audio immediately.
+    prepared = preparePlayer();
+    prepared.catch((error) => {
+      if (state === "idle") reportError(error);
+    });
     return;
   }
   if (!isSecureContext || !navigator.serviceWorker || sessionStorage.getItem("infinite-dj-isolation")) {

@@ -136,7 +136,8 @@ var root=thisProcess.nowExecutingPath.dirname;
 (root +/+ "pop-master.scd").load;
 (root +/+ "e-instruments.scd").load;
 (root +/+ "dubstep-instruments.scd").load;
-(root +/+ "rock-instruments.scd").load;
+// The browser can load the large guitar graphs when Rock is first selected.
+if(~deferRockInstruments != true) { (root +/+ "rock-instruments.scd").load };
 // Clean leads approved in listening round 04-neon, used by the Neon Gravity style.
 ~djDefs=~djDefs++(root +/+ "melodic-round/neon-leads/instruments.scd").load;
 ~djDefs=~djDefs++(root +/+ "melodic-round/bangers-leads/instruments.scd").load;
