@@ -2,13 +2,13 @@
 
 Choose **EDM**, **Pop**, **Soundscape**, **Rock** or **London Dubstep**, then press **Play**. **Next** starts a transition to another song or a fresh soundscape. **Energy** shapes the arrangement. Use your device’s volume controls to set the listening level.
 
-Play requests audio access immediately. The synth reuses this audio context after the language and audio engines finish loading. If the browser asks for another tap, press **Enable audio**. If playback was interrupted while the page was in the background, press **Resume audio**. The status line identifies startup failures. **Retry** tries a failed download again in place or restarts the player if the audio engine failed.
+Once the page is ready, it downloads the runtimes and prepares the SuperCollider interpreter and shared DJ instruments in the background. You can press **Play** immediately. Play requests audio access directly in that gesture and starts the audio server as soon as preparation finishes. If the browser asks for another tap, press **Enable audio**. If playback was interrupted while the page was in the background, press **Resume audio**. The status line identifies startup failures. **Retry** tries a failed download again in place or restarts the player if the audio engine failed.
 
 Pop uses the strong compression setting selected in the listening comparison, with one shared gain envelope for the stereo mix.
 
 After a deployment, an older tab reloads once if the page, player and music bundle have different versions. It keeps the selected channel and Energy setting. A set that is already playing continues with the music sources it loaded. The WebAssembly runtime has its own version, so music updates can reuse the cached runtime.
 
-The audio engine holds only the selected channel's instruments: Rock's guitars, the shared DJ instruments for EDM, Pop and London Dubstep, or the Soundscape voices. Pressing Play or changing between those groups frees the previous channel's instruments after its fade and uploads the new ones, one at a time, so the fixed audio runtime can finish compiling each definition before receiving the next. A fatal worker error stops startup or displays a restart prompt during playback.
+The browser builds Rock and Soundscape instruments the first time you select each group for playback. The first switch into Rock can take a few seconds. The audio server holds only the active group's instruments. Switching groups frees unused instruments after the fade. Rock and Soundscape instruments upload one at a time. The smaller shared EDM, Pop and London Dubstep instruments upload in batches of up to 6 KiB, with larger definitions sent alone. A fatal worker error stops startup or displays a restart prompt during playback.
 
 During startup, the browser forwards at most one status reply per poll and pauses status replies while login and server tree setup finish. This prevents queued replies during slow or paused audio startup from triggering repeated logins and duplicate server setup. Normal status updates resume after the server boots.
 

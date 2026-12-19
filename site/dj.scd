@@ -6,12 +6,40 @@ var graph, engine, clock, player, mode, energy = 0.5;
 var close, reportError, setControls, applyEnergy, playDJ, playSoundscape, loadError, failureListener;
 // The audio engine's memory holds only the selected channel's instruments: Rock's
 // physical guitars alone are most of the instrument memory and no other channel uses them.
-var defSets, loadedDefs = Set.new, loadingDefs = false, useDefs;
+var defSets = (), definitionsFor, loadedDefs = Set.new, loadingDefs = false, useDefs;
+
+// Keep language-side definitions for each group once it has been requested.
+definitionsFor = { |channel|
+    if(defSets[channel].isNil) {
+        case
+        { channel == \soundscape } {
+            (root +/+ "infinite-instruments.scd").load;
+            defSets[channel] = ~infiniteDefs;
+        }
+        { channel == \rock } {
+            (root +/+ "experiments/dj/rock-instruments.scd").load;
+            // Live Rock uses the tone 6 deck and the two pickup voices.
+            defSets[channel] = ~djDefs.select { |def|
+                var name = def.name.asSymbol;
+                case
+                { [\rockDeck, \rockGuitarDeck, \rockHumbuckerDeck, \rockPhysicalDeck].includes(name) }
+                    { name == ~djMixSpec.value(\rock, 6).deck }
+                { [\rockGuitar, \rockExpressiveGuitar, \rockPhysicalGuitar, \rockHumbuckerGuitar].includes(name) }
+                    { false }
+                { name.asString.beginsWith("rock") or: { name == \djMaster } };
+            };
+        }
+        { defSets[channel] = ~djDefs.reject { |def| def.name.asString.beginsWith("rock") } };
+    };
+    if(defSets[channel].isNil or: { defSets[channel].isEmpty }) { Error("Missing instruments").throw };
+    defSets[channel]
+};
 
 // alive returns false once a newer Play or channel change takes over.
 useDefs = { |channel, alive|
-    var wanted = defSets[if([\rock, \soundscape].includes(channel)) { channel } { \dj }];
+    var wanted = definitionsFor.value(channel);
     var names = wanted.collect(_.name).asSet;
+    var pending = 0;
     var unused = loadedDefs.reject { |name| names.includes(name) };
     if(unused.notEmpty) {
         // Let the previous graph finish its fade and free (0.24 s), then free its
@@ -26,12 +54,23 @@ useDefs = { |channel, alive|
     loadError = nil;
     wanted.do { |def|
         if(alive.value and: { loadedDefs.includes(def.name).not }) {
-            server.sendMsg('/d_recv', def.asBytes);
-            // Bound allocations in the fixed WASM heap while definitions are compiled.
-            server.sync;
+            var bytes = def.asBytes;
+            // Bound in-flight data in the fixed heap. Large Rock graphs still
+            // run alone. Small DJ voices can share a round trip.
+            if(pending > 0 and: { pending + bytes.size > 6144 }) {
+                server.sync;
+                pending = 0;
+            };
+            server.sendMsg('/d_recv', bytes);
+            pending = pending + bytes.size;
+            if(channel != \dj or: { pending >= 6144 }) {
+                server.sync;
+                pending = 0;
+            };
             loadedDefs.add(def.name);
         };
     };
+    if(pending > 0) { server.sync };
     loadingDefs = false;
     if(alive.value.not) { Error("superseded").throw };
     if(loadError.notNil) {
@@ -239,11 +278,12 @@ playSoundscape = { |session, currentGraph|
 
 try {
     (root +/+ "experiments/dj/engine.scd").load;
+    ~deferRockInstruments = true;
     (root +/+ "experiments/dj/instruments.scd").load;
+    ~deferRockInstruments = nil;
     (root +/+ "experiments/dj/midi-export.scd").load;
     (root +/+ "infinite-engine.scd").load;
-    (root +/+ "infinite-instruments.scd").load;
-    if(~makeDJEngine.isNil or: { ~djMidiBytes.isNil } or: { ~djDefs.isNil or: { ~makeInfiniteEngine.isNil or: { ~infiniteDefs.isNil } } }) {
+    if(~makeDJEngine.isNil or: { ~djMidiBytes.isNil } or: { ~djDefs.isNil or: { ~makeInfiniteEngine.isNil } }) {
         Error("Missing music engine or instruments").throw;
     };
     server.options.numInputBusChannels = 0;
@@ -258,7 +298,7 @@ try {
     server.options.numBuffers = 64;
     server.options.loadDefs = false;
     server.latency = 0.05;
-    server.waitForBoot({
+    ~webBoot = { server.waitForBoot({
         "WEB_DJ booted".postln;
         try {
             var output = SynthDef(\webDJOutput, { |in = 0, gain = 0|
@@ -275,24 +315,6 @@ try {
                     };
                 };
             }, '/fail', server.addr);
-            // Use OSC directly. Large Rock graphs otherwise use /d_load, which
-            // cannot share files between the two WebAssembly modules.
-            // The masters (djMaster, djPopMaster) stay with every DJ channel's set. Live Rock
-            // (tone version 6) uses one deck (~djMixSpec) and always sets a pickup
-            // (engine.scd), so its guitar notes play only the two pickup voices.
-            defSets = (
-                rock: ~djDefs.select { |def|
-                    var name = def.name.asSymbol;
-                    case
-                    { [\rockDeck, \rockGuitarDeck, \rockHumbuckerDeck, \rockPhysicalDeck].includes(name) }
-                        { name == ~djMixSpec.value(\rock, 6).deck }
-                    { [\rockGuitar, \rockExpressiveGuitar, \rockPhysicalGuitar, \rockHumbuckerGuitar].includes(name) }
-                        { false }
-                    { name.asString.beginsWith("rock") or: { name == \djMaster } };
-                },
-                dj: ~djDefs.reject { |def| def.name.asString.beginsWith("rock") },
-                soundscape: ~infiniteDefs
-            );
             server.sendMsg('/d_recv', output.asBytes);
             server.sync;
             if(loadError.notNil) {
@@ -304,6 +326,7 @@ try {
             if(failureListener.notNil) { failureListener.free };
             reportError.value(error.errorString);
         };
-    }, onFailure: { reportError.value("Audio server could not start") });
+    }, onFailure: { reportError.value("Audio server could not start") }) };
+    "WEB_DJ prepared".postln;
 } { |error| reportError.value(error.errorString) };
 )
