@@ -72,6 +72,12 @@ def build_site(output, repository_url):
     if glue.count(upstream) != 1:
         raise SystemExit('Unexpected SuperCollider audio context binding')
     glue = glue.replace(upstream, b'Module["getWebAudioContext"]=()=>EmAudio[Module["getAudioContext"]()];')
+    # Register the very same context unlocked by Play. Creating another one
+    # later from Server.boot can require a second gesture on mobile browsers.
+    context = b'emscriptenRegisterAudioObject(new ctx(opts))'
+    if glue.count(context) != 1:
+        raise SystemExit('Unexpected SuperCollider audio context constructor')
+    glue = glue.replace(context, b'emscriptenRegisterAudioObject(Module["djAudioContext"]||new ctx(opts))')
     # The upstream audio engine has a fixed 16 MiB memory that cannot grow. The 8 MiB
     # real-time pool (memSize in dj.scd) and the engine itself leave under 1 MiB for the
     # selected channel's instruments, so give it 20 MiB. The default size in the glue code

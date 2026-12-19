@@ -2,7 +2,7 @@
 
 Choose **EDM**, **Pop**, **Soundscape**, **Rock** or **London Dubstep**, then press **Play**. **Next** starts a transition to another song or a fresh soundscape. **Energy** shapes the arrangement. Use your device’s volume controls to set the listening level.
 
-If the browser asks for another tap after loading, press **Enable audio**. If playback was interrupted while the page was in the background, press **Resume audio**. The status line identifies startup failures. **Retry** tries a failed download again in place or restarts the player if the audio engine failed.
+Play requests audio access immediately. The synth reuses this audio context after the language and audio engines finish loading. If the browser asks for another tap, press **Enable audio**. If playback was interrupted while the page was in the background, press **Resume audio**. The status line identifies startup failures. **Retry** tries a failed download again in place or restarts the player if the audio engine failed.
 
 Pop uses the strong compression setting selected in the listening comparison, with one shared gain envelope for the stereo mix.
 
