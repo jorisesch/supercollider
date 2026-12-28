@@ -38,7 +38,7 @@ async function pickBack(app) {
 }
 
 /**
- * The SONGS list. Resolves to the id of the picked song, 'new' or 'dice' for one that
+ * The SONGS list. Resolves to the id of the picked song, 'new' for one that
  * is not in it yet, or null.
  */
 export function pickFromSongs(app) {
@@ -61,7 +61,7 @@ export function pickFromSongs(app) {
     d = open([
       title,
       // over the list, where they stay when it scrolls
-      app.phone ? null : h('div.dialog-keys', ...[['+ EMPTY', 'new', 'Write a new song'], ['+ DICE', 'dice', 'A whole song at random. While a song plays, it mixes in when this part ends']]
+      app.phone ? null : h('div.dialog-keys', ...[['+ EMPTY', 'new', 'Write a new song']]
         .map(([label, value, title]) => h('button.add', { title, on: { click: () => done(value) } }, label))),
       list,
       h('div.dialog-actions', h('button.small', { on: { click: () => done(null) } }, 'CANCEL')),

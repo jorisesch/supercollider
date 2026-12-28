@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { Store } from '../src/store.js';
 import { findSong } from '../src/model/sets.js';
 import { addTrack, clonePart, copyTrack, makePart, moveTrack, removeTrack, trackLen, validateProject } from '../src/model/project.js';
-import { dicePart } from '../src/model/roll.js';
 
 /** The steps of every part under the name of their track, so that a part with an order of its own shows. */
 const byName = (p) => Object.fromEntries(p.parts.map((part) => [part.id,
@@ -42,10 +41,10 @@ test('the tracks stand in the same order in every part, whatever is done to them
     assert.deepEqual(part.tracks.at(-1), part.tracks[2]);
   }
 
-  // COPY and DICE of a part, then move again: old and new parts move alike
+  // a COPY of a part and a new part with steps, then move again: old and new parts move alike
   const copy = clonePart(p.parts[0], 'COPY');
   const rolled = makePart('ROLLED', p.tracks, '', 32);
-  dicePart({ ...p, parts: [...p.parts, rolled] }, rolled);
+  rolled.tracks.forEach((row, i) => { row[i % 16] = { note: 60 + i, vel: 0.8, len: 1 }; });
   store.edit('parts', (x) => { x.parts.push(copy, rolled); });
   whole();
   const all = byName(p);
@@ -55,8 +54,6 @@ test('the tracks stand in the same order in every part, whatever is done to them
   whole();
   assert.equal(names(p)[0], added[1]);
   assert.deepEqual(byName(p), all);
-  store.edit('steps', (x) => { dicePart(x, x.parts[1]); });
-  whole();
 
   // DELETE, then UNDO all the way back
   store.edit('tracks', (x) => { removeTrack(x, 4); });

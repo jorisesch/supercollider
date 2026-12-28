@@ -19,7 +19,7 @@ const KEYS = {
   blackout: 'F', tchaikovsky: 'G', sundowner: 'F', 'kill-switch': 'E', 'last-rites': 'C', 'cliff-line': 'F', 'fjord-glass': 'C#', 'midnight-sun': 'B',
 };
 
-test('ROOT AUTO follows transpose, ignores diced notes, and a set root wins', () => {
+test('ROOT AUTO follows transpose, ignores seeded notes, and a set root wins', () => {
   const p = demoProject();
   assert.equal(root(p, 5, { root: 4 }), 'D#');
   assert.equal(root(p, 5, { scale: scale('MAJOR') }), 'C');

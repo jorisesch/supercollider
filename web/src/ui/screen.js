@@ -881,12 +881,12 @@ export class Screen {
       }
     }
 
-    if (!steps.some(Boolean)) this.text('EMPTY: TURN HITS OR DICE TO MAKE A PATTERN', x0 + gw / 2, y0 + gh / 2 + 4, { size: 10, color: DIM, align: 'center', weight: 700 });
+    if (!steps.some(Boolean)) this.text('EMPTY: TURN HITS OR SEED TO MAKE A PATTERN', x0 + gw / 2, y0 + gh / 2 + 4, { size: 10, color: DIM, align: 'center', weight: 700 });
     const count = steps.slice(0, Math.min(16, tl)).filter(Boolean).length;
     let line = `${count} ${count === 1 ? 'HIT' : 'HITS'} IN ${Math.min(16, tl)} STEPS`;
     if (track.pitched) {
-      line += `   NOTES: ${g.seed ? `DICE ${g.seed}` : 'YOUR OWN'}, SCALE ${app.rootName()} ${SCALES[g.scale][0]}`;
-    } else if (g.seed) line += `   ACCENTS: DICE ${g.seed}`;
+      line += `   NOTES: ${g.seed ? `SEED ${g.seed}` : 'YOUR OWN'}, SCALE ${app.rootName()} ${SCALES[g.scale][0]}`;
+    } else if (g.seed) line += `   ACCENTS: SEED ${g.seed}`;
     this.text(line, 2, y0 + gh + 15, { size: 10, weight: 700 });
   }
 

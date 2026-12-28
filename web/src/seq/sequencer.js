@@ -217,7 +217,7 @@ export class Sequencer extends EventTarget {
   /** Is a next song asked for by hand? */
   get picked() { return !!this.dj?.picked?.(); }
 
-  /** A picked song comes at the end of the form. A song without an order has none, so there it comes when this part ends; so does a diced one (soon). */
+  /** A picked song comes at the end of the form. A song without an order has none, so there it comes when this part ends; so does one that jumps in (soon). */
   get comesNow() { return !this.waits && this.picked && (!this.songMode || !!this.dj?.soon?.()); }
 
   /** Is the first part of the next song the one that comes next? It follows this part as any other would, without a mix. */
