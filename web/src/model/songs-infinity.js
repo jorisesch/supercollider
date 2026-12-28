@@ -324,7 +324,7 @@ export function buildUmbra(seed) {
 /**
  * One episode of INFINITY. `prev` is the episode before (its project's `infinity` field), so the
  * set keeps a thread through it; without it the set starts. `seed` makes it repeatable.
- * `want` fixes some of the choices for a song of its own (see song-dice.js): name, flavor, bpm, swing,
+ * `want` fixes some of the choices for a song of its own: name, flavor, bpm, swing,
  * drums { clap, chat, ohat, perc }, kick [bar, fourth bar], bass, form and moves.
  */
 export function buildInfinity(seed = Math.floor(Math.random() * 2 ** 31), prev = null, channel = prev?.channel ?? INFINITY_NAME, want = {}) {

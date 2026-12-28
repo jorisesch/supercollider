@@ -303,7 +303,7 @@ test('GEN: a pattern from a few numbers, the same every time, in the scale', asy
   assert.notDeepEqual(a, generate(bass, 16, { ...gen, seed: 13 }, own));
   const pool = scaleNotes(bass, own, gen);
   for (const s of a.filter(Boolean)) assert.ok(pool.includes(s.notes[0]), `note ${s.notes[0]} is in the scale`);
-  // steps that stay keep their length and locked knobs; DICE off keeps the track's own notes
+  // steps that stay keep their length and locked knobs; SEED off keeps the track's own notes
   assert.deepEqual(a[0].locks, { cutoff: 900 });
   assert.equal(a[0].len, 2);
   const kept = generate(bass, 16, { ...gen, seed: 0, hits: 4 }, own);

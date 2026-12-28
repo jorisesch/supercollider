@@ -27,8 +27,6 @@ import { addSlot, moveSlot } from '../model/forms.js';
 import { SIXTEENTH, loopAt } from '../model/stutter.js';
 import { randomFill } from '../model/drum-moves.js';
 import { ARP_FIGURES, ARP_WAYS, startArp, euclidFill, randomize, reverse, shift, thin } from '../model/patterns.js';
-import { dicePart, rollPart, rollRole } from '../model/roll.js';
-import { diceAbout, diceSong } from '../model/song-dice.js';
 import { keyOf, pc, songKey } from '../model/key.js';
 import { binKey, gripKey } from './drag.js';
 import { whatChanged } from '../model/changes.js';
@@ -123,7 +121,6 @@ export class App {
     this.powered = false;
     this.mode = MODES.includes(storage.get(MODE_KEY)) ? storage.get(MODE_KEY) : 'set';
     this.cue = null; // the slot of the set that was asked to play next; otherwise it is the one after this
-    this.dicedNext = null; // a diced song on its way in: it comes when the part that plays ends
     this.jumpTo = null; // the name of the next song when its first part was picked in SONG: it comes when the part that plays ends
     this.setUndo = []; // the set before each change: { id, draft }
     this.loose = false; // the open song was never saved, and there is no undo step that says so: from a file, or after a reload
@@ -456,7 +453,7 @@ export class App {
     this.pageBtns = Object.fromEntries(PAGES.map((pg) => [pg, h('button.page', {
       // from any mode: this page of the open track, or MIX or MASTER over what is there
       on: { click: () => { if (SONG_PAGES.includes(pg)) { this.toggleSongPage(pg); return; } if (this.shown !== 'track') this.setMode('track'); this.setPage(pg); } },
-      title: { trig: 'Sixteen steps of this track, large: tap to add or remove, drag to change (Q)', src: 'The sound (W)', mix: 'All tracks side by side: level, pan, reverb and delay, with M, S and F (E). Again: back', mst: 'The sound of the whole song: volume, pumping, reverb, delay, filters (Y). Again: back', fx: 'Insert effects for this track (R)', lfo: 'Two LFOs for this track (T)', gen: 'Generate: Euclidean rhythm, dice, scale, and how much it changes by itself (U)', hot: 'Hot knobs on the whole mix: filter, echo, wash, rise (I). Lit while one is turned up.' }[pg],
+      title: { trig: 'Sixteen steps of this track, large: tap to add or remove, drag to change (Q)', src: 'The sound (W)', mix: 'All tracks side by side: level, pan, reverb and delay, with M, S and F (E). Again: back', mst: 'The sound of the whole song: volume, pumping, reverb, delay, filters (Y). Again: back', fx: 'Insert effects for this track (R)', lfo: 'Two LFOs for this track (T)', gen: 'Generate: Euclidean rhythm, seed, scale, and how much it changes by itself (U)', hot: 'Hot knobs on the whole mix: filter, echo, wash, rise (I). Lit while one is turned up.' }[pg],
     }, this.pageName(pg))]));
     this.openKeys = this.trackKeys(() => this.track);
     this.levelKeys = Array.from({ length: 8 }, (_, i) => {
@@ -732,7 +729,7 @@ export class App {
       return [
         { spec: { key: 'hits', label: 'HITS', min: 0, max: 16, def: 4 }, scope: 'gen' },
         { spec: { key: 'rot', label: 'ROTATE', min: 0, max: 15, def: 0 }, scope: 'gen' },
-        { spec: { key: 'seed', label: 'DICE', min: 0, max: 99, def: 0 }, scope: 'gen' },
+        { spec: { key: 'seed', label: 'SEED', min: 0, max: 99, def: 0 }, scope: 'gen' },
         { spec: { key: 'amount', label: 'EVOLVE', min: 0, max: 1, def: 0.3 }, scope: 'gen' },
         { spec: { key: 'range', label: 'RANGE', min: 1, max: 24, def: 12 }, scope: 'gen' },
         { spec: { key: 'scale', label: 'SCALE', min: 0, max: SCALES.length - 1, def: 0 }, scope: 'gen' },
@@ -1169,8 +1166,6 @@ export class App {
 
   /** The song that comes next: the one that was asked for, else the one after this in the set. */
   nextUp() {
-    const diced = this.dicedNext;
-    if (diced) return { name: diced.name, place: this.besidePlace(), build: () => diced };
     const at = this.cue && this.setAt();
     const i = at ? at.set.slots.findIndex((s) => s.k === this.cue) : -1;
     return i >= 0 ? { ...at.set.slots[i].song, place: placeOf(at.set, i) } : nextDjSong(this.project, this.place);
@@ -1231,7 +1226,6 @@ export class App {
 
   /** Notes how the open song was saved, for as long as it has changes: a reload goes back to that. */
   noteUnsaved() {
-    if (this.project.draft === 'dice' && this.store.dirty) this.project.draft = true; // yours now: it is kept like any song you started
     const note = !this.unsaved ? '' : this.loose || this.project.draft ? LOOSE : this.store.undoStack[0];
     if (!this.store.preview && note !== this.noted) { this.noted = note; storage.set(UNSAVED_KEY, note); }
     this.modes.renderSave();
@@ -1243,7 +1237,6 @@ export class App {
    */
   openSong(project) {
     this.stop();
-    this.dicedNext = null;
     this.selSteps.clear();
     this.ahead = null;
     this.track = 0;
@@ -1294,7 +1287,6 @@ export class App {
       this.cue = null; // back to the order of the set
       this.say(`${song.name} IS PLAYING`);
     } else this.cue = k;
-    this.dicedNext = null;
     this.jumpTo = null;
     this.modes.render();
   }
@@ -1445,8 +1437,8 @@ export class App {
   /** What the sequencer asks DJ mode for: the next song, and the handover when the mix is over. */
   bindDj() {
     this.seq.dj = {
-      picked: () => !!this.cue || !!this.dicedNext || this.jumping,
-      soon: () => !!this.dicedNext || this.jumping,
+      picked: () => !!this.cue || this.jumping,
+      soon: () => this.jumping,
       jumps: () => this.jumping,
       waits: () => (this.mode === 'part' || this.mode === 'track') && (this.phone || this.unsaved), // it would take your changes away
       next: () => {
@@ -1466,13 +1458,10 @@ export class App {
         this.setPlace(this.djNext.place);
         this.cue = null;
         this.jumpTo = null;
-        const diced = this.dicedNext === b;
-        if (diced) this.dicedNext = null;
         keepDraft(this.project);
         this.heldKey = null;
         this.store.replace(b, false);
         this.markSaved();
-        if (diced) this.freshDice();
         this.track = 0;
         this.dropLocks();
         this.selSteps.clear();
@@ -1480,7 +1469,7 @@ export class App {
         this.renderAll();
         this.codeView.syncFromPart(true);
         const next = this.nextUp();
-        this.say(`NOW PLAYING ${b.infinity ? infinityLabel(b.infinity) : b.name}  ·  ${next ? 'NEXT ' + next.name : diced ? 'GOES ROUND. SAVE KEEPS IT' : 'LOOPING'}`, false, 4000);
+        this.say(`NOW PLAYING ${b.infinity ? infinityLabel(b.infinity) : b.name}  ·  ${next ? 'NEXT ' + next.name : 'LOOPING'}`, false, 4000);
       },
     };
   }
@@ -1676,7 +1665,6 @@ export class App {
       this.cuePart(open, slot);
     }
     this.cue = null;
-    this.dicedNext = null;
     this.renderPlayhead(); this.codeView.markStep(-1);
   }
 
@@ -1741,32 +1729,6 @@ export class App {
     this.renderAll();
     this.codeView.syncFromPart(true);
     this.say(`CLEARED ${name} IN ${part.name}. UNDO BRINGS IT BACK`, false, 3000);
-  }
-
-  toggleKeep(i) {
-    this.store.edit('tracks', (p) => flip(p.tracks[i], 'keep'));
-    this.modes.render();
-    const t = this.project.tracks[i];
-    this.say(t.keep ? `${t.name} IS KEPT: DICE LEAVES IT AS IT IS` : `DICE CHANGES ${t.name} AGAIN`, false, 3000);
-  }
-
-  /**
-   * The die on a part in SONG: new steps at once for every track of it. The part you hear then plays one
-   * round more, so you hear all of it before the song goes on. Each roll is one UNDO.
-   */
-  dicePart(part = this.seq.heardPart()) {
-    const { seq } = this;
-    const heard = part === seq.heardPart();
-    if (!this.project.tracks.some(rollRole)) { this.say('DICE HAS NO TRACK TO CHANGE: ALL ARE KEPT, OR EFFECTS AND SAMPLES', true, 3500); return; }
-    this.selSteps.clear();
-    let rolled = [];
-    this.store.edit('steps', (p) => { rolled = dicePart(p, part); });
-    if (rolled.length && heard) seq.oneMore();
-    this.renderBpm();
-    this.renderAll();
-    this.codeView.syncFromPart(true);
-    const more = !seq.playing ? '' : !heard ? ' TAP IT TO HEAR IT NEXT.' : seq.songMode && !seq.queued ? ' IT PLAYS ONCE MORE.' : '';
-    this.say(rolled.length ? `NEW STEPS IN ${part.name}.${more} UNDO BRINGS THE OLD ONES BACK` : `NOTHING IN ${part.name} FOR DICE TO CHANGE`, !rolled.length, 3000);
   }
 
   async pickTrack() {
@@ -1854,32 +1816,6 @@ export class App {
   showTrack(index) {
     this.selectTrack(index, true);
     this.trackRows[index]?.row.scrollIntoView({ block: 'nearest' });
-  }
-
-  /** A track with a sound at random, and steps for the open part that fit what is there. The other parts stay as they are. */
-  diceTrack() {
-    if (this.project.tracks.length >= MAX_TRACKS) { this.say(`${MAX_TRACKS} TRACKS AT MOST`, true); return; }
-    const part = this.editPart();
-    const any = (list) => list[Math.floor(Math.random() * list.length)];
-    const has = this.project.tracks.map(rollRole);
-    const sounds = machineGroups().flatMap((g) => g.machines.map((m) => m.id)).filter((id) => { const role = rollRole({ machine: id, name: '' }); return role && !(role === 'kick' && has.includes('kick')); });
-    const machine = any(sounds);
-    let index = -1;
-    this.store.edit('all', (p) => {
-      index = addTrack(p, machine);
-      const t = p.tracks[index];
-      const preset = any(PRESETS[machine] ?? []);
-      if (preset) t.params = { ...t.params, ...preset[1] };
-      const to = p.parts.find((x) => x.id === part.id);
-      if (part.length > 16) setTrackLength(to, index, Math.min(32, part.length), 16);
-      // the others stay as they are, and the new one takes its chords from them
-      const others = { ...p, tracks: p.tracks.map((x, i) => (i === index ? x : { ...x, keep: true })) };
-      for (const [ti, row] of rollPart(others, to)) if (ti === index) to.tracks[index] = row;
-    });
-    if (index < 0) return;
-    this.showTrack(index);
-    this.codeView.syncFromPart(true);
-    this.say(`TRACK ${index + 1}: ${MACHINES[machine].label} WITH STEPS IN ${part.name}, EMPTY IN THE OTHER PARTS`, false, 4000);
   }
 
   async addTrack() {
@@ -2193,7 +2129,7 @@ export class App {
     this.renderKnobs();
   }
 
-  /** A GEN knob moved. HITS, ROTATE and DICE write a new pattern; the others shape it and the evolving. */
+  /** A GEN knob moved. HITS, ROTATE and SEED write a new pattern; the others shape it and the evolving. */
   genInput(spec, raw, group) {
     const ti = this.track;
     const part = this.editPart();
@@ -2206,14 +2142,14 @@ export class App {
     const v = spec.key === 'amount' ? (raw < 0.01 ? 0 : raw) : Math.round(raw);
     if (g[spec.key] === v && t.gen?.[spec.key] != null) return;
     g[spec.key] = v;
-    // DICE on an empty track: give it some hits to put notes on
+    // SEED on an empty track: give it some hits to put notes on
     if (spec.key === 'seed' && v > 0 && g.hits === 0) g.hits = t.pitched ? 8 : 4;
     const makes = ['hits', 'rot', 'seed'].includes(spec.key) || (g.seed > 0 && t.pitched && spec.key !== 'amount');
     this.store.edit(makes ? 'steps' : 'tracks', (p) => {
       p.tracks[ti].gen = g;
       if (!makes) return;
       // every turn starts from the pattern as it was before GEN touched it, so turning back
-      // gives it back, and DICE at OFF returns your own notes
+      // gives it back, and SEED at OFF returns your own notes
       const now = JSON.stringify(cur());
       const b = this.genBase;
       if (!b || b.part !== part.id || b.ti !== ti || b.out !== now) {
@@ -2359,14 +2295,12 @@ export class App {
     const tracks = () => ['ADD A TRACK', [
       item('EMPTY', 'pick what makes its sound, then write the steps', () => this.addTrack()),
       item('COPY', `of ${track}, muted at first`, () => this.copyTrack()),
-      item('DICE', `a sound at random, with steps for ${this.editPart().name}`, () => this.diceTrack()),
     ]];
     const [title, items] = {
       set: () => [`ADD A SONG TO ${this.setAt()?.set.name}`, [
         item('A SONG I HAVE', 'from the list of all songs', () => this.addSongsToSet()),
         item('EMPTY', 'write a new song', () => this.newSong('set')),
         item('COPY', `of ${project.name}, under another name`, () => this.copyIntoSet()),
-        item('DICE', 'a whole song at random', () => this.diceIntoSet()),
       ]],
       song: () => [`ADD A PART AFTER ${part.name}`, [
         item('EMPTY', 'no steps yet', () => this.newPart(lit + 1)),
@@ -2375,7 +2309,6 @@ export class App {
           this.addSlotAt(part.id, lit + 1);
           this.partAdded(lit + 1, `${part.name} REPEATS AS NUMBER ${lit + 2}`);
         }),
-        item('DICE', 'new steps for every track', () => this.newPart(lit + 1, true)),
         item('FILL', 'one bar of drums that plays at once', () => this.newFill()),
       ]],
       part: tracks,
@@ -2406,17 +2339,14 @@ export class App {
     this.say(text, false, 3500);
   }
 
-  newPart(at = this.project.song.length, dice = false) {
+  newPart(at = this.project.song.length) {
     if (this.partsFull) return;
     const { tracks, parts } = this.project;
     let n = 1;
     while (parts.some((p) => p.name === `PART ${n}`)) n++;
-    // from the dice at least two bars: one is over before it is an idea
-    const long = dice ? Math.max(32, parts.find((p) => p.id === this.project.song[at - 1]?.part)?.length ?? 0) : 16;
-    const part = makePart(`PART ${n}`, tracks, '', long, PART_COLORS[parts.length % PART_COLORS.length]);
-    if (dice) dicePart({ ...this.project, parts: [...parts, part] }, part);
+    const part = makePart(`PART ${n}`, tracks, '', 16, PART_COLORS[parts.length % PART_COLORS.length]);
     this.putPart(part, at);
-    this.partAdded(at, `${part.name} IS NUMBER ${at + 1}${dice ? '. ITS DIE ROLLS OTHER STEPS' : `, STILL EMPTY. ${this.seq.playing ? 'TO WRITE IT, PRESS PART AND PICK IT AT THE TOP' : 'PRESS PART TO WRITE IT'}`}`);
+    this.partAdded(at, `${part.name} IS NUMBER ${at + 1}, STILL EMPTY. ${this.seq.playing ? 'TO WRITE IT, PRESS PART AND PICK IT AT THE TOP' : 'PRESS PART TO WRITE IT'}`);
   }
   putPart(part, at) {
     this.store.edit('parts', (p) => { p.parts.push(part); this.seq.editForm(() => addSlot(p, part.id, at)); });
@@ -2472,10 +2402,6 @@ export class App {
     return this.toggleItem('SET AS FILL', (this.project.fills ?? []).includes(part.id), 'a fill plays at once', 'it waits for its turn again', () => this.setFillPart(part));
   }
 
-  keepItem(i) {
-    return this.toggleItem('KEEP FROM DICE', !!this.project.tracks[i].keep, 'DICE leaves this track as it is, in every part', 'DICE changes this track again', () => this.toggleKeep(i));
-  }
-
   // ---- the menus: RENAME, COPY and MOVE first, then what only that thing has, CLEAR and DELETE last.
   // MORE opens the one of what is named at the top; holding a row opens the same one for that row.
 
@@ -2529,7 +2455,6 @@ export class App {
       { label: 'RENAME', detail: 'in all parts', value: () => this.renameTrack() },
       { label: 'COPY', detail: 'in all parts, muted at first', value: () => this.copyTrack() },
       this.moveItem(this.project.tracks.map((t) => t.name), this.track, '', (gap) => { this.moveTrack(this.track, gap); return false; }), // it says so itself
-      this.keepItem(this.track),
       { label: 'LENGTH', detail: `${this.editLen()} steps in ${part.name}. Holding a key from 1-16 to 49-64 sets it too`, value: () => this.pickLength() },
       { label: 'PATTERN TOOLS', detail: 'euclid, random, shift, thin, double', value: () => this.pickTool() },
       ...(this.shown === 'track' ? [this.textItem()] : []),
@@ -2886,7 +2811,6 @@ export class App {
   async pickSong() {
     const id = await pickFromSongs(this);
     if (id === 'new') this.newSong();
-    else if (id === 'dice') this.diceSong();
     else if (id) this.loadSong(id);
   }
 
@@ -2974,64 +2898,6 @@ export class App {
     this.say(`${fresh.name}${joined ? ` IS IN ${set.name}` : ''}: TAP STEPS TO WRITE. PART SHOWS ALL ITS TRACKS`, false, 4000);
   }
 
-  /** A song at random that no other goes by the name of. */
-  rollSong() {
-    return { ...diceSong(undefined, { taken: [...allSongs().map((s) => s.name), this.project.name] }), draft: 'dice' };
-  }
-
-  /**
-   * DICE for a whole song. While a song plays, the new one mixes in when the part that plays ends, and
-   * then goes round until another is picked. While nothing plays it is opened. The song it takes the
-   * place of stays as it was saved; changes that were not saved are asked about first.
-   */
-  async diceSong() {
-    if (this.store.dirty && !this.project.draft) {
-      const { name } = this.project;
-      const what = await pick(`${name} HAS CHANGES THAT ARE NOT SAVED`, [
-        { label: 'SAVE THEM FIRST', detail: `${name} opens like this from now on`, value: 'save' },
-        { label: 'LET THEM GO', detail: `${name} stays as it was saved`, value: 'go' },
-      ]);
-      if (!what || this.project.name !== name) return;
-      if (what === 'save') await this.save();
-    }
-    const song = this.rollSong();
-    if (this.seq.playing) {
-      this.cue = null;
-      this.dicedNext = song;
-      this.jumpTo = null;
-      this.modes.render();
-      this.say(`${song.name}: ${diceAbout(song)}. ${this.seq.mix ? `IT COMES AFTER ${songName(this.seq.mix.b)}` : `IT MIXES IN WHEN ${this.seq.heardPart().name} ENDS`}`, false, 4000);
-      return;
-    }
-    const kept = keepDraft(this.project);
-    const place = this.besidePlace();
-    this.openSong(song);
-    this.setPlace(place);
-    this.freshDice();
-    this.renderAll();
-    this.codeView.syncFromPart(true);
-    this.say(`${song.name}: ${diceAbout(song)}. ${kept ? `${kept.name} IS KEPT AMONG YOUR SONGS` : 'SAVE KEEPS IT'}`, false, 4000);
-  }
-
-  /** For a song that is in no set: the set on the screen stays. */
-  besidePlace() { return { set: this.setAt()?.set.id, k: '', i: 0, name: '' }; }
-
-  /** The open song was just diced: it was never saved, and nobody wrote in it yet. */
-  freshDice() {
-    this.project.draft = 'dice';
-    this.loose = true;
-    this.noteUnsaved();
-  }
-
-  /** SET: a diced song at the end of the set. It is among your songs from then on. */
-  diceIntoSet() {
-    const { draft, ...song } = this.rollSong();
-    const joined = keepSong(song, song.name);
-    if (!joined) { this.say(NO_ROOM, true, 4000); return; }
-    this.slotIn(joined);
-    this.say(`${song.name} IS IN ${this.setAt()?.set.name}: ${diceAbout(song)}`, false, 4000);
-  }
-
   /** Replaces the project with a song from the lists. `place` is its slot in the set it was picked from. */
   loadSong(id, place = null) {
     const song = findSong(id);
@@ -3072,7 +2938,6 @@ export class App {
       if (e.key === 'Tab' && (editing || this.shown === 'part')) { e.preventDefault(); this.setEntry(this.entry === 'grid' ? 'text' : 'grid'); return; }
       const songPage = { e: 'mix', y: 'mst' }[e.key.toLowerCase()];
       if (songPage && !this.phone) { if (!e.repeat) this.toggleSongPage(songPage); return; }
-      if (e.key.toLowerCase() === 'd') { if (!e.repeat && this.mode === 'song' && !this.phone) this.dicePart(); return; }
       if (e.key === 'Escape') { this.clearSelection(); return; }
       if (e.key.toLowerCase() === 'f') { if (!e.repeat) this.modes.fillKeyDown(); return; }
       if (e.key.toLowerCase() === 'g') { if (!e.repeat) this.stutterOn(); return; }

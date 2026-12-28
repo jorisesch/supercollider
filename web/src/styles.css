@@ -207,9 +207,6 @@ html:not(.phone) .under { display: none; }
 .row-detail { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500 !important; }
 .row .row-state { flex: none; font-size: 12px; font-weight: 800; color: var(--accent); }
 .row-rep { flex: none; min-width: 48px; border: 0; background: none; box-shadow: none; font: 700 13px var(--sans); letter-spacing: 0; color: var(--soft); }
-.row-die { flex: none; width: 48px; display: grid; place-items: center; border: 0; background: none; opacity: 0.75; }
-.row-die:hover, .row.current .row-die { opacity: 1; }
-.row-die:active { transform: scale(0.88); }
 :is(.row, .song-row) > .row-x, .grip { flex: none; align-self: stretch; width: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--dim); }
 .row-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .row-x:hover { color: var(--text); }
@@ -289,9 +286,6 @@ html:not(.phone) .under { display: none; }
 }
 /* two or three keys that are one control: one of the choices is lit */
 .seg { flex: none; display: flex; align-items: center; border-radius: 4px; background: var(--key); }
-.die, .die svg { display: block; width: 18px; height: 18px; }
-.die rect { fill: none; stroke: var(--soft); stroke-width: 1.2; }
-.die circle { fill: var(--text); }
 .seg .head-key { border-radius: 0; }
 .seg .head-key.on { border-radius: 4px; color: var(--on-accent); background: var(--text); }
 .seg .head-key.gen.on { background: var(--accent); }

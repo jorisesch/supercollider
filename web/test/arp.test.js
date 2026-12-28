@@ -4,7 +4,6 @@ import { Sequencer } from '../src/seq/sequencer.js';
 import { ARP_FIGURES, ARP_WAYS, arpNotes, startArp } from '../src/model/patterns.js';
 import { chordOn } from '../src/model/key.js';
 import { makeTrack, validateProject } from '../src/model/project.js';
-import { buildTrance } from '../src/model/song-trance.js';
 import { seeded } from '../src/model/gen.js';
 
 const midi = (hz) => Math.round(69 + 12 * Math.log2(hz / 440));
@@ -91,16 +90,4 @@ test('an ARP chord that CHANCE leaves out stays out as a whole', () => {
   const row = [chord({ len: 8, arp: 'up', prob: 0.5 })];
   assert.equal(played(row, () => 0.9).length, 0);
   assert.equal(played(row, () => 0.1).length, 8);
-});
-
-test('the arpeggio of a trance song is one chord per bar', () => {
-  const moves = { build: 'gallop', fills: [['answer', 0], ['push', 1]] };
-  for (const fast of [null, ...ARP_FIGURES]) for (let seed = 1; seed < 9; seed++) {
-    const p = buildTrance({ name: 'X', bpm: 138, moves, rng: seeded(seed), fast });
-    const row = (name) => p.parts.find((x) => x.name === name).tracks[p.tracks.findIndex((t) => t.name === 'ARP')].filter(Boolean);
-    for (const name of ['ARP IN', 'BREAK', 'DROP']) assert.ok(row(name).length === 4 && row(name).every((s) => s.len === 16 && ARP_WAYS.some(([way]) => way && way === s.arp)));
-    assert.ok(!ARP_FIGURES.includes(row('ARP IN')[0].arp));
-    assert.equal(row('DROP')[0].arp, fast ?? row('ARP IN')[0].arp);
-    validateProject(structuredClone(p));
-  }
 });

@@ -18,7 +18,7 @@ export const keyOf = (project) => (project.key ? { minor: project.key.root, majo
 
 /**
  * The song's root (0 = C ... 11 = B) read as minor and as major, or null for a song without
- * melodic notes. A track that evolves counts with its original, and one whose notes were diced
+ * melodic notes. A track that evolves counts with its original, and one whose notes come from SEED
  * does not count: its notes follow the key, so they must not decide it.
  */
 export function songKey(project) {

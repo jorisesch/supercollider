@@ -622,7 +622,7 @@ export class Modes {
     this.name.title = ANOTHER[this.mode];
     this.kitText.textContent = kitName(project);
     this.plus.textContent = `+ ${ADDS[this.mode]}`;
-    this.plus.title = `One more ${ADDS[this.mode].toLowerCase()}: empty, a copy, or from the dice`;
+    this.plus.title = `One more ${ADDS[this.mode].toLowerCase()}: empty or a copy`;
     this.more.title = `Rename, copy, delete and more for this ${this.mode}`;
     const gen = !!track?.gen?.on;
     this.genOn.classList.toggle('on', gen);
@@ -685,7 +685,6 @@ export class Modes {
           title: 'This part comes next, and the song goes on from there. Drag it to move it. Hold it to rename, copy, repeat or delete it',
           on: { click: () => this.partDown(this.entries()[i], 'row') },
         }, i + 1, name, e.repeats >= 0 ? `REPEAT OF ${e.repeats + 1}` : long, part?.color ?? '#555',
-        this.partDie(part),
         slot && h('button.row-rep', { title: 'How many times in a row it plays', on: { click: () => app.cycleRepeat(e.at) } }),
         binKey(`Delete ${name}`, () => app.deleteEntry(this.entries()[i])), gripKey());
         el.classList.toggle('slot', !!slot);
@@ -720,14 +719,6 @@ export class Modes {
     if (state) state.textContent = mix ? `MIXING IN ${Math.min(mix.plan.bars, Math.floor(mix.step / 16) + 1)}/${mix.plan.bars}` : '';
     app.follow(this.partList, project, now);
     this.renderHeld();
-  }
-
-  /** The die on a part. */
-  partDie(part) {
-    if (!part) return null;
-    const el = h('button.row-die.edit', { title: `New steps for every track of ${part.name}, in key and in time. UNDO brings the old ones back. D rolls the part you hear`, 'aria-label': `Dice for ${part.name}`, on: { click: () => { this.app.dicePart(this.project.parts.find((p) => p.id === part.id)); el.firstChild.innerHTML = this.dieFace(); } } }, h('span.die'));
-    el.firstChild.innerHTML = this.dieFace(5);
-    return el;
   }
 
   /** Below the line: the song that comes after this one. Its first part can be picked to come next, the rest is there to look at. */
@@ -925,17 +916,11 @@ export class Modes {
         d[i < len ? 0 : 1] += `M${from - first} ${(1 - tall).toFixed(2)}h${(end - from - 0.12).toFixed(2)}V1H${from - first}z`;
       }
       const t = this.project.tracks[ti];
-      steps.textContent = [t.keep && 'KEPT', t.gen?.on && 'GEN', bars({ length: len })].filter(Boolean).join(' · ');
+      steps.textContent = [t.gen?.on && 'GEN', bars({ length: len })].filter(Boolean).join(' · ');
       if (lane.dataset.d === d.join('|')) return;
       lane.dataset.d = d.join('|');
       lane.innerHTML = `<svg viewBox="0 0 16 1" preserveAspectRatio="none" aria-hidden="true"><path d="${d[0]}"/><path class="again" d="${d[1]}"/></svg><i></i>`;
     });
-  }
-
-  /** A little die; every roll turns up a face at random. */
-  dieFace(face = 1 + Math.floor(Math.random() * 6)) {
-    const pips = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[face];
-    return `<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" rx="3"/>${pips.map((p) => `<circle cx="${5 + (p % 3) * 4}" cy="${5 + Math.floor(p / 3) * 4}" r="1.35"/>`).join('')}</svg>`;
   }
 
   /** Where the part is, as a line through the lanes. */
@@ -996,7 +981,7 @@ export class Modes {
     this.name.classList.toggle('apart', !!heard && this.mode === 'part');
     const edit = name(app.editPart()?.id);
     const loop = `${edit} ${!seq.playing ? 'IS OPEN' : app.lock || !seq.songMode ? 'GOES ROUND' : 'PLAYS'}`;
-    const up = seq.playing && (app.cue || app.dicedNext || app.jumping);
+    const up = seq.playing && (app.cue || app.jumping);
     const last = app.inPart && seq.playing && seq.songMode && !app.lock && !seq.partsLeft; // the next song is near
     const next = mode === 'set' || mode === 'song' || up || last ? app.nextUp()?.name : null;
     const left = seq.partsLeft;
