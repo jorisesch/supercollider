@@ -45,7 +45,6 @@ import { Midi } from '../midi/midi.js';
 
 const PLACE_KEY = 'supercollider.place.v1';
 const LOCK_KEY = 'supercollider.editlock.v1';
-const VOLUME_KEY = 'supercollider.volume.v1';
 const BPM = [60, 200];
 const LOCK_TIMES = [5, 10, 20, 30, 60];
 const MODE_KEY = 'supercollider.mode.v1';
@@ -103,8 +102,7 @@ export class App {
     this.seq = new Sequencer(store);
     this.page = 'trig';
     this.view = 'grid';
-    const volume = parseFloat(storage.get(VOLUME_KEY));
-    this.volume = volume >= 0 && volume <= 1 ? volume : 1; // the VOLUME knob
+    this.volume = 1; // how loud everything is: the device's own volume, or fader 9 of a controller
     this.levelBank = 0; // MIX shows eight tracks at a time
     this.mixTab = 0;    // and one of MIX_TABS
     this.lfoPick = 0;   // LFO: which of the two the knobs turn
@@ -440,18 +438,13 @@ export class App {
     this.stopBtn = h('button.transport.stop', { title: 'Stop', on: { click: () => this.stop() } }, h('i.icon-stop'), h('span', 'STOP'));
     this.bpmEl = h('div.bpm', { title: 'Tempo of the song. Drag up or down to change it, double-tap to type' });
     this.bindBpm();
-    // left and right of the four knobs, and larger: how loud SuperCollider is, whatever plays, and the tempo of the song
-    this.volumeKnob = new Knob({ onInput: (u) => this.setVolume(u), onReset: () => this.setVolume(1) });
-    this.volumeKnob.el.title = 'How loud SuperCollider is. Drag up or down. It is not part of the song';
+    // right of the four knobs, and larger: the tempo of the song
     this.tempoKnob = new Knob({
       onInput: (u) => this.setBpm(Math.round(BPM[0] + u * (BPM[1] - BPM[0]))),
       onReset: () => this.askBpm(),
     });
     this.tempoKnob.el.title = 'Tempo of the song. Drag up or down, double-tap to type';
     this.tempoText = h('b');
-    this.leftKnob = h('div.big-knob.volume', this.volumeKnob.el, h('span', 'VOLUME'),
-      // the manual, in a new tab (the iPad and Mac app has no tabs, and must name index.html)
-      h('a.help', { href: window.Capacitor ? 'manual/index.html' : 'manual/', ...(window.Capacitor ? {} : { target: '_blank', rel: 'noopener' }), title: 'The manual: how everything works' }, 'HELP'));
     this.rightKnob = h('div.big-knob.tempo', this.tempoKnob.el, h('span', 'TEMPO ', this.tempoText),
       h('div.engine', { title: 'Sound engine: SuperCollider (scsynth) running in this page' }, this.engineLed, this.engineText, this.cpuText));
 
@@ -577,7 +570,6 @@ export class App {
 
   renderAll() {
     this.renderBpm();
-    this.renderVolume();
     this.renderTracks();
     this.renderPages();
     this.renderKnobs();
@@ -594,14 +586,10 @@ export class App {
     this.tempoKnob.set({ label: 'TEMPO', text: bpm.toFixed(1), unit: (bpm - BPM[0]) / (BPM[1] - BPM[0]), stepUnit: 1 / (BPM[1] - BPM[0]) });
   }
 
-  renderVolume() { this.volumeKnob.set({ label: 'VOLUME', text: pct(this.volume), unit: this.volume }); }
-
-  /** How loud SuperCollider is: kept on this device, and no part of any song. */
+  /** How loud everything is, from a controller's fader: no part of any song. */
   setVolume(u) {
     this.volume = u;
-    storage.set(VOLUME_KEY, u.toFixed(3));
     this.store.engine?.setMaster({ volume: this.masterValues().volume });
-    this.renderVolume();
     this.say(`VOLUME ${pct(u)}`, false, 900);
   }
 
