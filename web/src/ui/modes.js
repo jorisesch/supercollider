@@ -95,7 +95,7 @@ export class Modes {
     this.kit = h('button.choose.kit', { title: 'The sounds of this song, the same in every part. Swap them all for another kit; the patterns stay', on: { click: () => app.pickKit() } }, h('small', 'KIT'), this.kitText);
     this.plus = h('button.head-key.plus.edit', { on: { click: () => app.addNew(this.mode) } });
     this.more = h('button.head-key.more.edit', { on: { click: () => app.pickMore(this.mode) } }, 'MORE');
-    this.gear = h('button.head-key.gear.edit', { title: 'Manual, and settings of SuperCollider itself, the same for every song', 'aria-label': 'Settings', on: { click: () => app.pickSettings() } }, '⚙\uFE0E');
+    this.gear = h('button.head-key.gear.edit', { title: 'Settings of SuperCollider itself, the same for every song', 'aria-label': 'Settings', on: { click: () => app.pickSettings() } }, '⚙\uFE0E');
     this.msf = h('div.msf', { role: 'group', 'aria-label': 'This track' }, ...Object.values(app.openKeys));
     this.head = h('header.scr-head', this.name, this.msf, this.kit, h('span.grow'), this.plus, this.more, this.gear);
 

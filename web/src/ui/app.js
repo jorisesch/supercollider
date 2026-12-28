@@ -2788,9 +2788,6 @@ export class App {
   /** What belongs to SuperCollider on this device and not to a song. */
   async pickSettings() {
     const run = await pick('SETTINGS', [
-      // The iPad/Mac app has no tabs, so there the manual opens in place (it links back), and must name index.html:
-      // Capacitor serves the app's own index.html for any path without a file extension, such as manual/.
-      { label: 'MANUAL', detail: 'how everything works', value: () => { if (window.Capacitor) location.href = 'manual/index.html'; else window.open('manual/', '_blank', 'noopener'); } },
       { label: 'EDIT LOCK', detail: `the song goes on ${this.lockTime} seconds after your last edit`, value: () => this.pickLockTime() },
     ]);
     if (run) await run();
