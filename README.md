@@ -10,7 +10,7 @@ It comes with eight classical pieces remade as club tracks, two songs that play 
 - **UMBRA** and **INFINITY**: written afresh every time they play
 - **AETHER**: the soundscapes REVERIE and SIROCCO
 
-Open a song with a link such as [VIVALDI](https://jorisesch.github.io/supercollider/?song=vivaldi). Change every sound with a kit, edit the 16-step grid or the live code, and save your own songs and sets on your device. The [manual](https://jorisesch.github.io/supercollider/manual/) shows how.
+Open a song with a link such as [VIVALDI](https://jorisesch.github.io/supercollider/?song=vivaldi). Change every sound with a kit, edit the 16-step grid or the live code, and save your own songs and sets on your device.
 
 ## Build the browser app
 
