@@ -118,8 +118,8 @@ html:not(.phone) .under { display: none; }
 .big-knob.tempo { grid-area: tempo; }
 .big-knob .knob { --knob: var(--big); }
 .big-knob b { font: inherit; }
-.logo { font-size: 10px; line-height: 1; letter-spacing: 0.08em; }
-.logo::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 3px; border-radius: 50%; background: #ff5030; vertical-align: 3px; }
+.help { font-size: 15px; font-weight: 800; line-height: 1; letter-spacing: 0.12em; color: inherit; text-decoration: none; padding: 4px 8px; border-radius: 4px; }
+.help:hover, .help:focus-visible { text-decoration: underline; }
 .engine { display: flex; align-items: center; gap: 6px; height: 17px; letter-spacing: 0; }
 .engine-status { font: 700 10px var(--mono); color: var(--soft); }
 .cpu { font: 500 10px var(--mono); color: var(--soft); white-space: pre; }

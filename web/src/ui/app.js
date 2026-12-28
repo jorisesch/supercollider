@@ -449,7 +449,9 @@ export class App {
     });
     this.tempoKnob.el.title = 'Tempo of the song. Drag up or down, double-tap to type';
     this.tempoText = h('b');
-    this.leftKnob = h('div.big-knob.volume', this.volumeKnob.el, h('span', 'VOLUME'), h('span.logo', 'SUPERCOLLIDER'));
+    this.leftKnob = h('div.big-knob.volume', this.volumeKnob.el, h('span', 'VOLUME'),
+      // the manual, in a new tab (the iPad and Mac app has no tabs, and must name index.html)
+      h('a.help', { href: window.Capacitor ? 'manual/index.html' : 'manual/', ...(window.Capacitor ? {} : { target: '_blank', rel: 'noopener' }), title: 'The manual: how everything works' }, 'HELP'));
     this.rightKnob = h('div.big-knob.tempo', this.tempoKnob.el, h('span', 'TEMPO ', this.tempoText),
       h('div.engine', { title: 'Sound engine: SuperCollider (scsynth) running in this page' }, this.engineLed, this.engineText, this.cpuText));
 
