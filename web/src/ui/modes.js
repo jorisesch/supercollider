@@ -197,7 +197,7 @@ export class Modes {
       this.padFoot = h('div.key-foot', this.keyHint),
       app.steps);
 
-    this.el = h('div.panel', this.rail, h('div.glass', this.screen), this.deck, app.leftKnob, this.desk, app.rightKnob, this.under, this.knobRow, app.stepPages, this.keys);
+    this.el = h('div.panel', this.rail, h('div.glass', this.screen), this.deck, this.desk, app.rightKnob, this.under, this.knobRow, app.stepPages, this.keys);
     this.arrange();
     window.addEventListener('blur', () => { this.release(); app.dropHot(); this.fillKeyUp(); if (this.peek) this.endPeek(); });
   }

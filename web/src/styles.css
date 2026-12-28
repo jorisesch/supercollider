@@ -79,7 +79,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .panel {
   --rail: 132px; --row: 37px; --knob: 74px; --big: 88px; height: 100%; min-height: 600px; display: grid; gap: 12px;
-  grid-template: 'rail glass deck' minmax(0, 1fr) 'volume desk tempo' auto 'knobs knobs knobs' auto 'sections sections sections' auto 'keys keys keys' auto / var(--rail) minmax(0, 1fr) var(--rail);
+  grid-template: 'rail glass deck' minmax(0, 1fr) '. desk tempo' auto 'knobs knobs knobs' auto 'sections sections sections' auto 'keys keys keys' auto / var(--rail) minmax(0, 1fr) var(--rail);
 }
 /* keys of the case, each with its light at the top */
 .mode, .deck-key, .transport, .under-key, .page, .pad, .step, .section {
@@ -114,12 +114,9 @@ html:not(.phone) .under { display: none; }
 
 /* VOLUME and TEMPO, left and right of the four knobs */
 .big-knob { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; white-space: nowrap; }
-.big-knob.volume { grid-area: volume; }
 .big-knob.tempo { grid-area: tempo; }
 .big-knob .knob { --knob: var(--big); }
 .big-knob b { font: inherit; }
-.help { font-size: 15px; font-weight: 800; line-height: 1; letter-spacing: 0.12em; color: inherit; text-decoration: none; padding: 4px 8px; border-radius: 4px; }
-.help:hover, .help:focus-visible { text-decoration: underline; }
 .engine { display: flex; align-items: center; gap: 6px; height: 17px; letter-spacing: 0; }
 .engine-status { font: 700 10px var(--mono); color: var(--soft); }
 .cpu { font: 500 10px var(--mono); color: var(--soft); white-space: pre; }
