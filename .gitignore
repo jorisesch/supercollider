@@ -11,3 +11,8 @@ infinite/experiments/dj/feedback/
 
 _site/
 infinite/experiments/dj/midi/
+node_modules/
+web/dist/
+web/public/vendor/
+.DS_Store
+__pycache__/

@@ -89,7 +89,7 @@ try {
     };
     // Bangers add the supersaw and saw pluck; they always play their own approved lead.
     // The groovebox songs add their own stabs and FM pluck.
-    assert.value(neonLeads==Set[\neonSoftKeys,\neonCleanPluck,\none,\r06Supersaw,\r06SawPluck,\grv8Stab,\grv8AcidStab,\grv8Pluck,\grv8Lead,\grv8DubStab],
+    assert.value(neonLeads==Set[\neonSoftKeys,\neonCleanPluck,\none,\r06Supersaw,\r06SawPluck,\boxStab,\boxAcidStab,\boxPluck,\boxLead,\boxDubStab],
         "Styles did not rotate soft keys, clean pluck, the banger and groovebox leads and no lead: "++neonLeads.asString);
     // A groovebox song keeps the groovebox kit whatever drum variant it takes.
     ~djSongStyles.select {|spec|spec[\voices].notNil}.do {|spec|
@@ -99,7 +99,7 @@ try {
                 var ctx=(section:\hook,local:bar,partBar:bar,partBars:16,degree:0,scale:spec.scale,tonic:spec.tonic,
                     hook:true,fill:false,patternID:0,stabs:true,lift:true);
                 var events=~djSongStyleVoices.value(~djDrumVariantBar.value(~djSongStyleBar.value(spec,ctx,state).events,variant.id,spec,ctx),spec);
-                assert.value(events.every {|e|e.voice.asString.beginsWith("grv8") or:{e.voice==\djImpact}},
+                assert.value(events.every {|e|e.voice.asString.beginsWith("box") or:{e.voice==\djImpact}},
                     "A groovebox song played a voice from another kit: "++spec.name);
                 assert.value(events.select {|e|e.lane==0}.every {|e|spec.scale.includes((e.midinote-spec.tonic)%12)},
                     "A written bass line left the scale: "++spec.name);

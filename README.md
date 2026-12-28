@@ -1,23 +1,32 @@
-# Infinite DJ
+# SuperCollider
 
-> **[Play Infinite DJ in your browser](https://jorisesch.github.io/supercollider/)**
+> **[Play it in your browser](https://jorisesch.github.io/supercollider/)**
 >
-> Choose EDM, Pop, Soundscape, Rock or London Dubstep. The music is generated live on your device.
+> A groovebox that runs the SuperCollider synthesis engine in the browser. Everything you hear is synthesized on your device, and it works offline after the first visit.
 
-![Two decks connected by flowing sound waves](docs/images/infinite-dj-banner.png)
+It comes with eight classical pieces remade as club tracks, two songs that play forever and two endless soundscapes:
 
-An endless set that creates and mixes new tracks as it goes. Let it play, or shape the music with a few controls.
+- **REMAKES**: GROUND BASS, FÜR ELISE, ACID KING, WELL TEMPERED, VIVALDI, BACH, WAGNER, TCHAIKOVSKY
+- **UMBRA** and **INFINITY**: written afresh every time they play
+- **AETHER**: the soundscapes REVERIE and SIROCCO
 
-## Listen
+Open a song with a link such as [VIVALDI](https://jorisesch.github.io/supercollider/?song=vivaldi). Change every sound with a kit, edit the 16-step grid or the live code, and save your own songs and sets on your device. The [manual](https://jorisesch.github.io/supercollider/manual/) shows how.
 
-Try the [live browser player](https://jorisesch.github.io/supercollider/) or open a recording below.
+## Build the browser app
 
-- **[EDM](audio/edm-e-set.m4a)** — bass, drums and warm synth grooves.
-- **[Pop](audio/dj-pop-preview.m4a)** — bright synths and returning hooks.
-- **[Rock](audio/rock-blues.m4a)** — humbucker riffs, blues grooves, bass and a room drum kit.
-- **[Soundscapes](audio/infinite-soundscape.m4a)** — slow, evolving textures.
+```sh
+cd web
+npm ci
+npm test
+npm run dev      # http://localhost:5173
+npm run build    # web/dist, published by .github/workflows/pages.yml
+```
 
-These previews are recordings; the generator itself keeps playing. The [companion page guide](site/README.md) explains how the website is built and published.
+The app is in `web/` and its SynthDef sources in `synthdefs/`. Both are under the [AGPL-3.0-or-later](web/LICENSE).
+
+# Infinite DJ (desktop)
+
+An endless set for the SuperCollider desktop app that creates and mixes new tracks as it goes. The recordings in `audio/` give an idea: [EDM](audio/edm-e-set.m4a), [Pop](audio/dj-pop-preview.m4a), [Rock](audio/rock-blues.m4a), [Soundscapes](audio/infinite-soundscape.m4a).
 
 ## Run it
 
