@@ -53,8 +53,8 @@ try {
         // A pinned palette skips the drums-only intro (variety-check covers the intro).
         reese=false;
         16.do {frame=relay[\nextBar].value;
-            reese=reese or:{frame.events.any {|e|e.voice==\grv8Reese}};
-            assert.value(frame.events.every {|e|e.voice.asString.beginsWith("grv8")},"Night Bus played a voice from another kit");
+            reese=reese or:{frame.events.any {|e|e.voice==\boxReese}};
+            assert.value(frame.events.every {|e|e.voice.asString.beginsWith("box")},"Night Bus played a voice from another kit");
             assert.value(frame.events.select {|e|e.lane<3}.every {|e|frame.decks[0].scale.includes((e.midinote-frame.decks[0].key)%12)},"Night Bus left the scale")};
         assert.value(reese,"Night Bus lost its reese bass");
         relay=~makeDJEngine.value(140207,140,(channel:\dubstep,palette:3,hold:true));

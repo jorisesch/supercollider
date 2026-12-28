@@ -1,44 +1,50 @@
-name: Publish Infinite DJ page
+# Builds the browser groovebox in web/ and publishes it at https://jorisesch.github.io/supercollider/
+name: Pages
+
 on:
   push:
     branches: [main]
     paths:
-      - 'site/**'
-      - 'scripts/build_site.py'
-      - 'docs/images/infinite-dj-banner.webp'
-      - 'infinite/experiments/dj/**'
-      - 'infinite/infinite-engine.scd'
-      - 'infinite/infinite-instruments.scd'
+      - 'web/**'
+      - 'synthdefs/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
 concurrency:
-  group: github-pages
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.x'
-      - uses: actions/configure-pages@v5
-      - run: python3 scripts/build_site.py --repository-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: web/dist
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4

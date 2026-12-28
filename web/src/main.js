@@ -1,0 +1,30 @@
+import { Store } from './store.js';
+import { App } from './ui/app.js';
+import { songFromSearch } from './model/songs.js';
+import { unlockAudio } from './engine/unlock.js';
+import { storage } from './storage.js';
+
+const song = songFromSearch(location.search);
+const store = new Store(song);
+const app = new App(document.getElementById('app'), store);
+storage.remove('supercollider.anthropicKey'); // left by the AI help SuperCollider once had
+window.groovebox = { store, app }; // handy from the devtools console
+
+if (song) {
+  const updateTitle = () => { document.title = store.project.name + ' · SuperCollider'; };
+  updateTitle();
+  store.addEventListener('change', updateTitle);
+
+  // Browsers that allow autoplay can start now. Otherwise the usual power
+  // gesture unlocks audio and starts the song in a single tap.
+  const audio = unlockAudio();
+  if (audio.state === 'running') app.powerOn();
+  else audio.addEventListener('statechange', () => {
+    if (audio.state === 'running') app.powerOn();
+  }, { once: true });
+}
+
+// Offline cache for home-screen installs. Not in dev, and not inside a frame.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.top === window) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}

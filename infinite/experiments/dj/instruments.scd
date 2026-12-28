@@ -141,6 +141,6 @@ if(~deferRockInstruments != true) { (root +/+ "rock-instruments.scd").load };
 // Clean leads approved in listening round 04-neon, used by the Neon Gravity style.
 ~djDefs=~djDefs++(root +/+ "melodic-round/neon-leads/instruments.scd").load;
 ~djDefs=~djDefs++(root +/+ "melodic-round/bangers-leads/instruments.scd").load;
-// The GRV-8 groovebox voices, used by the groovebox song styles.
+// the groovebox voices, used by the groovebox song styles.
 ~djDefs=~djDefs++(root +/+ "melodic-round/groovebox-instruments.scd").load;
 )

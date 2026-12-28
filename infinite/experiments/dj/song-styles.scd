@@ -21,12 +21,12 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
 // drums and bass, leaving the melody over the chord bed.
 ~djSongStyleBareSpace=(C:\neonSoftKeys);
 // Groovebox voices, played only by the groovebox songs that name them as lead or answer.
-~djSongStyleGrooveboxLeads=[(voice:\grv8Stab,amp:0.095,tone:0.3,name:"Groovebox stab"),
-    (voice:\grv8AcidStab,amp:0.095,tone:0.3,name:"Groovebox acid stab"),
-    (voice:\grv8Pluck,amp:0.095,tone:0.3,name:"Groovebox FM pluck"),
-    (voice:\grv8Keys,amp:0.045,tone:0.3,name:"Groovebox keys"),
-    (voice:\grv8Lead,amp:0.085,tone:0.3,name:"Groovebox supersaw lead"),
-    (voice:\grv8DubStab,amp:0.095,tone:0.3,name:"Groovebox dub chord")];
+~djSongStyleGrooveboxLeads=[(voice:\boxStab,amp:0.095,tone:0.3,name:"Groovebox stab"),
+    (voice:\boxAcidStab,amp:0.095,tone:0.3,name:"Groovebox acid stab"),
+    (voice:\boxPluck,amp:0.095,tone:0.3,name:"Groovebox FM pluck"),
+    (voice:\boxKeys,amp:0.045,tone:0.3,name:"Groovebox keys"),
+    (voice:\boxLead,amp:0.085,tone:0.3,name:"Groovebox supersaw lead"),
+    (voice:\boxDubStab,amp:0.095,tone:0.3,name:"Groovebox dub chord")];
 // A song can replace the grammar's sounds by role: spec.voices maps a role (\djClap, \djHat,
 // \djPad, \eChord...) to a voice, or to [voice, gain]. Applied after the drum variant too.
 ~djSongStyleVoices={|events,spec|
@@ -178,7 +178,7 @@ var kitNames=(djAnalogKick:"Analog punch",djDustKick:"Dust kick",djKick:"Tight h
         if(spec[\arp].notNil){
             var ladder=voicing++[voicing[0]+12];
             spec.arp.do {|hit|
-                add.value(2,\djArp,\grv8Pluck,hit[0],ladder[hit[1]]+12,0.2,
+                add.value(2,\djArp,\boxPluck,hit[0],ladder[hit[1]]+12,0.2,
                     if(space){0.022}{0.034},0.3+(lift*0.035),if(hit[0].even){-0.3}{0.3});
             };
         };
